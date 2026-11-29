@@ -103,12 +103,6 @@ BallArithmetic._rumpogita2024_cholesky
 BallArithmetic._rumpogita2024_lu
 ```
 
-## Resolvent Floors
-
-```@docs
-block_resolvent_floor
-```
-
 ## Matrix Classifiers
 
 ```@docs

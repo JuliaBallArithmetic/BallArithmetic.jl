@@ -7,7 +7,8 @@
 #
 # The name was not always the same. In version 0.3.0 the same flag was called `success` on some
 # types, `verified` on others, `is_regular` on the regularity test and `precomputation_success`
-# on the Sylvester precomputation; `certified` replaced all of them in 0.4. The old spellings
+# on the Sylvester precomputation, which is now in RigorousPseudospectra.jl and keeps its own
+# entry there; `certified` replaced all of them in 0.4. The old spellings
 # still resolve, through `getproperty`, with a deprecation warning, and `_RENAMED_FLAGS` below is
 # the table of which name belonged to which type.
 #
@@ -18,7 +19,7 @@
 # discs hold the whole spectrum; `empty` of `IterativeResult` and `ShavingResult`; `success` of
 # `PreconditionerResult`, whose preconditioner is an approximate inverse and is never verified;
 # `unsolvable` of `OverdeterminedResult`, which proves that the solution set is empty;
-# `loop_closure` of `Enclosure`; `tolerance_achieved` of `AdaptiveSVDResult`; `is_right` of
+# `tolerance_achieved` of `AdaptiveSVDResult`; `is_right` of
 # `VerifiedPolarResult`; `singular` of `GaussianEliminationResult`; `pencil` of
 # `Miyajima2014aSchurNewtonResult`; and `used_fast_gamma` of `RumpOishi2024Result`.
 
@@ -34,9 +35,10 @@ This is the supported way to ask the question. The field it reads is called `cer
 0.4; in 0.3.0 it was called `success` on the verified decompositions, on the generalised
 eigenvalue results and on most of the linear system solvers, `verified` on
 [`KrawczykResult`](@ref), [`NKEigenpairResult`](@ref), [`Oishi2023Result`](@ref),
-[`RumpOishi2024Result`](@ref) and [`VerifiedLinearSystemResult`](@ref), `is_regular` on
-[`RegularityResult`](@ref) and `precomputation_success` on [`SylvesterResolventResult`](@ref).
-Code that calls `iscertified` reads the flag in either version.
+[`RumpOishi2024Result`](@ref) and [`VerifiedLinearSystemResult`](@ref), and `is_regular` on
+[`RegularityResult`](@ref). Code that calls `iscertified` reads the flag in either version. The
+Sylvester precomputation, whose flag was `precomputation_success`, and the parametric resolvent
+bound moved to RigorousPseudospectra.jl, which adds its methods of `iscertified` for them.
 
 A type that carries no such flag raises an `ArgumentError` naming it, in place of returning
 `false`: a `false` would read as "not proved", which is a claim about a computation that the type
@@ -65,9 +67,9 @@ end
 # field directly, so that the deprecation branch of `getproperty` is not on the path.
 const _CERTIFIED_RESULTS = (GEVResult, GaussianEliminationResult, HBRResult, KrawczykResult,
     MiyajimaGEVResult, NKEigenpairResult, Oishi2023Result, OverdeterminedResult,
-    ParametricResolventResult, RegularityResult, RumpOishi2024Result, SylvesterResolventResult,
-    VerifiedCholeskyResult, VerifiedLUResult, VerifiedLinearSystemResult, VerifiedPolarResult,
-    VerifiedQRResult, VerifiedTakagiResult, VerifyLssResult)
+    RegularityResult, RumpOishi2024Result, VerifiedCholeskyResult, VerifiedLUResult,
+    VerifiedLinearSystemResult, VerifiedPolarResult, VerifiedQRResult, VerifiedTakagiResult,
+    VerifyLssResult)
 
 for T in _CERTIFIED_RESULTS
     @eval iscertified(result::$T) = getfield(result, :certified)
@@ -105,10 +107,8 @@ const _RENAMED_FLAGS = ((GEVResult, (:success => :certified,)),
     (NKEigenpairResult, (:verified => :certified,)),
     (NKEigenpairsResult, (:n_verified => :n_certified,)),
     (Oishi2023Result, (:verified => :certified,)),
-    (ParametricResolventResult, (:success => :certified,)),
     (RegularityResult, (:is_regular => :certified,)),
     (RumpOishi2024Result, (:verified => :certified,)),
-    (SylvesterResolventResult, (:precomputation_success => :certified,)),
     (VerifiedCholeskyResult, (:success => :certified,)),
     (VerifiedLUResult, (:success => :certified,)),
     (VerifiedLinearSystemResult, (:verified => :certified,)),

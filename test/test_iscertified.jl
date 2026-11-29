@@ -23,12 +23,10 @@ using Random
     Gpd = (Gpd + Gpd') / 2
     Fs = eigen(Symmetric(Matrix(S)), Symmetric(Gpd))
     Gm = randn(rng, 8, 8) + 8I
-    Tu = Matrix(UpperTriangular(0.3 * randn(rng, ComplexF64, 8, 8))) + Diagonal(ComplexF64.(1:8))
     Qc = Matrix(qr(randn(rng, ComplexF64, 3, 3)).Q)
     Asym = Qc * Diagonal([3.0, 2.0, 1.0]) * transpose(Qc)
     Ao = BallMatrix(randn(rng, 4, 2) + [1.0 0.0; 0.0 1.0; 0.5 0.5; 0.1 0.2])
     bo = BallVector(randn(rng, 4))
-    syl = sylvester_resolvent_precompute(Tu, 3)
 
     results = (verified_cholesky(P), verified_lu(A), verified_qr(A), verified_polar(A),
         verified_takagi(Asym),
@@ -42,8 +40,7 @@ using Random
         miyajima_gev_enclosure(BallMatrix(complex(Matrix(S))), BallMatrix(complex(Gpd)),
             Matrix(complex(Fs.vectors)), complex(collect(Fs.values))),
         oishi_2023_sigma_min_bound(BallMatrix(Gm), 3),
-        rump_oishi_2024_sigma_min_bound(BallMatrix(Gm), 3),
-        syl, parametric_resolvent_bound(syl, Tu, 0.5 + 0.0im))
+        rump_oishi_2024_sigma_min_bound(BallMatrix(Gm), 3))
 
     @testset "the accessor reads the flag: $(nameof(typeof(r)))" for r in results
         @test iscertified(r) isa Bool

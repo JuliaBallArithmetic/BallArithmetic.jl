@@ -303,50 +303,6 @@ end
         @test bound isa BigFloat
         @test bound < BigFloat(10)^(-60)
     end
-
-    @testset "End to end: the bound is above the distance between the two projectors" begin
-        # The spectral projector of a triangular matrix for its p-th diagonal entry, v·u with
-        # (T − λ)v = 0, u(T − λ) = 0, by substitution.
-        function triangular_projector(T, p)
-            n = size(T, 1); λ = T[p, p]
-            v = zeros(eltype(T), n); v[p] = 1
-            for i in (p - 1):-1:1
-                v[i] = -sum(T[i, j] * v[j] for j in (i + 1):p) / (T[i, i] - λ)
-            end
-            u = zeros(eltype(T), n); u[p] = 1
-            for j in (p + 1):n
-                u[j] = -sum(u[i] * T[i, j] for i in p:(j - 1)) / (T[j, j] - λ)
-            end
-            return v * transpose(u)
-        end
-        CS = BallArithmetic.CertifScripts
-        n = 6
-        for trial in 1:3
-            Ac = Matrix(Diagonal(ComplexF64.([3.0, 0.5, -0.5, 1im, -1im, 0.2 + 0.3im]))) +
-                 0.2 * randn(ComplexF64, n, n)
-            F = schur(Ac)
-            p = argmax(real.(diag(F.T)))                       # the eigenvalue near 3
-            select = falses(n); select[p] = true
-            ord = ordschur_ball(BallMatrix(F.Z), BallMatrix(F.T), select; A = BallMatrix(Ac))
-            radius = 1.0
-            cert = CS.run_certification(Ac, CS.CertificationCircle(mid(ord.T)[1, 1], radius;
-                samples = 32); log_io = devnull)
-            bound = spectral_projector_error_bound(resolvent_bound_A = cert.resolvent_original,
-                contour_radius = radius, orth_defect = ord.orth_defect,
-                fact_defect = ord.fact_defect)
-            distance = setprecision(BigFloat, 512) do
-                Fb = schur(Complex{BigFloat}.(Ac))
-                pb = argmin(abs.(diag(Fb.T) .- mid(ord.T)[1, 1]))
-                P_A = Fb.Z * triangular_projector(Fb.T, pb) * Fb.Z'
-                Q = Complex{BigFloat}.(mid(ord.Q))
-                P_c = Q * triangular_projector(Complex{BigFloat}.(mid(ord.T)), 1) * Q'
-                opnorm(ComplexF64.(P_A - P_c)), opnorm(ComplexF64.(P_A))
-            end
-            @test isfinite(bound) && bound < 1e-9
-            @test bound ≥ distance[1]
-            @test distance[2] ≥ 1 - 1e-12                       # a projector, not zero
-        end
-    end
 end
 
 @testset "triangular_sylvester_miyajima_enclosure — BallMatrix" begin

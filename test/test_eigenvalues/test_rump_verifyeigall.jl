@@ -475,12 +475,6 @@ end
             res = BallMatrix(ComplexF64.(A)) * Y - BallMatrix(ComplexF64.(B)) * Y * Mi
             @test all(abs.(mid(res)) .<= rad(res) .* (1 + 1e-12))
         end
-        # the block resolvent floor is a lower bound of σ_min(B⁻¹A − zI)
-        f = block_resolvent_floor(r)
-        C = ComplexF64.(B) \ ComplexF64.(A)
-        for z in (0.3 + 2.0im, -4.0 + 0.5im, 7.0 + 0im)
-            @test 0 <= sigma_min_floor(f, z; near = true) <= minimum(svdvals(C - z * I)) * (1 + 1e-9)
-        end
     end
     # a ball pencil: the discs hold the eigenvalues of members of the two balls
     A, B = cases[1]
@@ -497,7 +491,6 @@ end
         r = verifyeigall(BallMatrix(randn(rng, 4, 4)), BallMatrix(Bs); method)
         @test count(r.certified) == 0 && !r.spectrum_covered
         @test all(isinf, r.radii)
-        @test_throws ArgumentError block_resolvent_floor(r)
     end
     @test_throws ArgumentError verifyeigall(BallMatrix(A), BallMatrix(B); method = :rump2022aneumann)
 end

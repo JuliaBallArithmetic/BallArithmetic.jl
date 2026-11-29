@@ -76,7 +76,7 @@ Features include:
 
 ### Additional Features
 
-- **Pseudospectra**: Rigorous contour computation via `CertifScripts`
+- **Pseudospectra**: moved to [RigorousPseudospectra.jl](https://github.com/JuliaBallArithmetic/RigorousPseudospectra.jl), together with `CertifScripts` and its Distributed extension
 - **Matrix regularity verification**
 - **Determinant enclosures**
 - **M-matrix classification**
@@ -195,31 +195,6 @@ with correctly rounded roots of unity, and FFTW uses other algorithms. We are au
 source to find which bound holds for what it computes; that work is in progress and not
 published. Until it is, the radius of this method is a hypothesis, and results that must be
 rigorous should use `ball_fft`.
-
-### Distributed.jl Extension
-
-Parallel pseudospectrum certification across multiple Julia workers:
-
-```julia
-using BallArithmetic, Distributed
-using BallArithmetic.CertifScripts
-
-A = BallMatrix(randn(100, 100))
-circle = CertificationCircle(0.0 + 0.0im, 1.0)
-
-# Run certification with 4 workers
-result = run_certification(A, circle, 4)
-
-# Or use existing worker pool
-addprocs(4)
-result = run_certification(A, circle, workers())
-```
-
-Features include:
-- Adaptive arc refinement with configurable η threshold
-- Ogita SVD cache for faster evaluation of nearby points
-- BigFloat precision mode for very small radii (< 10⁻¹⁵)
-- Snapshot checkpointing for long-running computations
 
 ## Implementation Notes
 

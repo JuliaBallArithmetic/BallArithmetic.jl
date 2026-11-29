@@ -69,16 +69,6 @@ using Test
     include("test_norm_bounds/test_oishi_2023_schur.jl")
     include("test_norm_bounds/test_rump_oishi_2024.jl")
 
-    # Pseudospectra
-    include("test_pseudospectra/test_pseudospectra.jl")
-    include("test_pseudospectra/test_block_resolvent_floor.jl")
-    include("test_pseudospectra/test_svd_frame_floor.jl")
-    include("test_pseudospectra/test_pseudospectrum_cells.jl")
-    include("test_pseudospectra/test_sylvester_resolvent.jl")
-    include("test_pseudospectra/test_gram_transform.jl")
-    include("test_pseudospectra/test_adaptive_arcs_budget.jl")
-    include("test_pseudospectra/test_log_io.jl")
-
     # Polynomials
     include("test_polynomials/test_poly_range.jl")
 
@@ -101,9 +91,6 @@ using Test
     include("test_iscertified.jl")
     include("test_fft/test_ball_fft.jl")
 
-    # Certification
-    include("test_certification/test_certifscripts.jl")
-    include("test_certification/test_rigour_certifscripts.jl")
     include("test_numerical_test/test_numerical_test.jl")
 
     # Extensions

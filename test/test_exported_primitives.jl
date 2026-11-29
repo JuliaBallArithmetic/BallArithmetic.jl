@@ -139,7 +139,6 @@ using GenericLinearAlgebra
                 @test_throws ArgumentError f(Float64, A)
             end
             @test_throws ArgumentError verified_takagi(Float64, complex.(A))
-            @test_throws ArgumentError BallArithmetic.CertifScripts.gram_transform(A; arithmetic = Float64)
             # BigFloat for a Float64 input, and each arithmetic for its own input, run
             @test verified_cholesky(BigFloat, [2.0 1.0; 1.0 3.0]).certified
             @test verified_cholesky(BigFloat, A).certified
