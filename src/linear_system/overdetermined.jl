@@ -167,7 +167,7 @@ function subsquares_method(A::BallMatrix{T}, b::BallVector{T}; selection::Symbol
             BallVector(zeros(T, n), fill(T(Inf), n)), false, true, :subsquares, checked)
     end
     box === nothing && return _no_enclosure(T, n, :subsquares, 0)
-    return OverdeterminedResult(BallVector(mid.(box), rad.(box)), true, false, :subsquares,
+    return OverdeterminedResult(BallVector(box), true, false, :subsquares,
         checked)
 end
 
@@ -225,7 +225,7 @@ function multi_jacobi_method(A::BallMatrix{T}, b::BallVector{T}; x0 = nothing,
         all(abs(inf(old[i]) - inf(x[i])) < tol && abs(sup(old[i]) - sup(x[i])) < tol
             for i in 1:n) && break
     end
-    return OverdeterminedResult(BallVector(mid.(x), rad.(x)), true, false, :multi_jacobi,
+    return OverdeterminedResult(BallVector(x), true, false, :multi_jacobi,
         length(systems))
 end
 

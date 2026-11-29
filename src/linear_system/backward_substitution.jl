@@ -54,7 +54,7 @@ function backward_substitution(A::BallMatrix{T, NT}, B::BallMatrix{T, NS}) where
         end
         sol[i, :] /= Ball(A[i, i])
     end
-    return BallMatrix(mid.(sol), rad.(sol))
+    return BallMatrix(sol)
 end
 
 """
@@ -101,5 +101,5 @@ function forward_substitution(A::BallMatrix{T, NT}, B::BallMatrix{T, NS}) where 
         end
         sol[i, :] /= Ball(A[i, i])
     end
-    return BallMatrix(mid.(sol), rad.(sol))
+    return BallMatrix(sol)
 end

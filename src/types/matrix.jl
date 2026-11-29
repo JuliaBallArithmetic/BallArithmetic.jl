@@ -154,6 +154,17 @@ function BallMatrix(M::AbstractMatrix)
 end
 
 """
+    BallMatrix(M::AbstractMatrix{<:Ball})
+
+Convert a matrix of `Ball` elements to a `BallMatrix` by extracting midpoints and radii into
+separate arrays, as [`BallVector`](@ref) does for a vector of balls.  (Without this method a
+matrix of balls went to `BallMatrix(M::AbstractMatrix)`, whose `mid(M)` is `M` itself.)
+"""
+function BallMatrix(M::AbstractMatrix{<:Ball})
+    return BallArray([x.c for x in M], [x.r for x in M])
+end
+
+"""
     BallMatrix(c::AbstractMatrix, r::AbstractMatrix)
 
 Create a `BallMatrix` from a matrix of midpoints `c` and a matrix of

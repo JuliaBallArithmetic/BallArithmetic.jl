@@ -73,10 +73,24 @@ function BallArithmetic.BallVector(
     return BallVector(R_mid + im * I_mid, _disk_radius.(R_rad, I_rad))
 end
 
+"""
+    interval(x::Ball{T, T})
+    interval(x::Ball{T, Complex{T}})
+
+The interval enclosing a real ball, `[c - r, c + r]`, and the rectangle `Complex{Interval}`
+enclosing the disk of a complex ball, `[Re c - r, Re c + r] + i[Im c - r, Im c + r]`; the lower
+ends are rounded down and the upper ends up, so that the result contains the ball.
+"""
 function IntervalArithmetic.interval(x::Ball{T, T}) where {T}
     # RoundDown on the lower bound / RoundUp on the upper is what keeps this a
     # valid enclosure.
     return IntervalArithmetic.interval(sub_down(x.c, x.r), add_up(x.c, x.r))
+end
+
+function IntervalArithmetic.interval(x::Ball{T, Complex{T}}) where {T}
+    re, im_ = real(x.c), imag(x.c)
+    return complex(IntervalArithmetic.interval(sub_down(re, x.r), add_up(re, x.r)),
+                   IntervalArithmetic.interval(sub_down(im_, x.r), add_up(im_, x.r)))
 end
 
 end

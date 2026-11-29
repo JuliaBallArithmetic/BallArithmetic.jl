@@ -81,4 +81,25 @@
             @test eltype(BB.r) == BigFloat
         end
     end
+@testset "interval of a complex ball, and BallMatrix of a matrix of balls" begin
+    # the rectangle contains the disk, with outward rounding: a radius of an ulp of the
+    # centre must move both ends
+    c = 1.0 + 2.0im
+    b = Ball(c, eps(1.0) / 4)
+    z = IntervalArithmetic.interval(b)
+    @test IntervalArithmetic.inf(real(z)) < 1.0 < IntervalArithmetic.sup(real(z))
+    @test IntervalArithmetic.inf(imag(z)) < 2.0 < IntervalArithmetic.sup(imag(z))
+    @test IntervalArithmetic.sup(real(z)) - IntervalArithmetic.inf(real(z)) <= 4eps(1.0)
+    setprecision(BigFloat, 200) do
+        bb = Ball(BigFloat(1) / 3 + im * BigFloat(2) / 7, BigFloat(2)^-150)
+        zb = IntervalArithmetic.interval(bb)
+        @test IntervalArithmetic.inf(real(zb)) <= real(bb.c) - bb.r
+        @test real(bb.c) + bb.r <= IntervalArithmetic.sup(real(zb))
+        @test IntervalArithmetic.inf(imag(zb)) <= imag(bb.c) - bb.r
+    end
+    M = [Ball(1.0, 0.5) Ball(2.0, 0.25); Ball(-1.0, 0.0) Ball(0.0, 1.0)]
+    BM = BallMatrix(M)
+    @test BM.c == [1.0 2.0; -1.0 0.0] && BM.r == [0.5 0.25; 0.0 1.0]
+    @test BallMatrix(BM).c == BM.c && BallMatrix(BM).r == BM.r
+end
 end

@@ -78,7 +78,7 @@ function _hbr_theorem_5_12(A::BallMatrix{T}, b::BallVector{T}) where {T}
     Ac, Ar = mid(A), rad(A)
     comparison = [i == j ? Ball(abs(Ac[i, i])) - Ball(Ar[i, i]) :
                   -(Ball(abs(Ac[i, j])) + Ball(Ar[i, j])) for i in 1:n, j in 1:n]
-    M = BallMatrix(mid.(comparison), rad.(comparison))
+    M = BallMatrix(comparison)
     sol = try
         verifylss(M, BallMatrix(Matrix{T}(I, n, n)))
     catch
@@ -87,7 +87,7 @@ function _hbr_theorem_5_12(A::BallMatrix{T}, b::BallVector{T}) where {T}
     sol.certified || return _hbr_failure(T, n)
     Minv = sol.solution
     magb = [Ball(abs(mid(b)[i])) + Ball(rad(b)[i]) for i in 1:n]
-    u = Minv * BallVector(mid.(magb), rad.(magb))
+    u = Minv * BallVector(magb)
     xc, xr = Vector{T}(undef, n), Vector{T}(undef, n)
     for i in 1:n
         d = Minv[i, i]

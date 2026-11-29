@@ -37,7 +37,6 @@ end
 # the largest lower bound of |x| over the ball, zero when it contains zero
 _ge_mig(x::Ball{T, T}) where {T} = max(sub_down(abs(mid(x)), rad(x)), zero(T))
 
-_ge_ball_matrix(M::Matrix{<:Ball}) = BallMatrix(mid.(M), rad.(M))
 
 """
     interval_gaussian_elimination(A::BallMatrix, b::BallVector; pivoting = :partial)
@@ -90,7 +89,7 @@ function interval_gaussian_elimination(A::BallMatrix{T}, b::BallVector{T};
     L = BT[Ball(i == j ? one(T) : zero(T), zero(T)) for i in 1:n, j in 1:n]
     p = collect(1:n)
     failure() = GaussianEliminationResult(BallVector(zeros(T, n), fill(T(Inf), n)), false,
-        _ge_ball_matrix(L), _ge_ball_matrix(U), p)
+        BallMatrix(L), BallMatrix(U), p)
     (all(x -> isfinite(mid(x)) && isfinite(rad(x)), U) &&
      all(x -> isfinite(mid(x)) && isfinite(rad(x)), y)) || return failure()
 
@@ -139,8 +138,8 @@ function interval_gaussian_elimination(A::BallMatrix{T}, b::BallVector{T};
         x[i] = s / U[i, i]
     end
     all(v -> isfinite(mid(v)) && isfinite(rad(v)), x) || return failure()
-    return GaussianEliminationResult(BallVector(mid.(x), rad.(x)), true, _ge_ball_matrix(L),
-        _ge_ball_matrix(U), p)
+    return GaussianEliminationResult(BallVector(x), true, BallMatrix(L),
+        BallMatrix(U), p)
 end
 
 """
