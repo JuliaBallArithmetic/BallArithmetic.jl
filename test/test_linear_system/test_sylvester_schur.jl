@@ -152,4 +152,52 @@ end
         @test _encloses(verified_sylvester_enclosure(A, B, C), X)
     end
 
+
+    # LAPACK has no Sylvester solver beyond Float32 and Float64, and LinearAlgebra.sylvester
+    # recursed until StackOverflowError on BigFloat; MatrixEquations' sylvc solves in the data's
+    # own precision. The residuals are measured at the working precision of 256 bits.
+    @testset "the oracle and the midpoint in BigFloat" begin
+        setprecision(BigFloat, 256) do
+            rng = MersenneTwister(20261129)
+            for CT in (BigFloat, Complex{BigFloat})
+                data(k...) = CT <: Complex ? CT.(randn(rng, ComplexF64, k...)) : CT.(randn(rng, k...))
+                T = triu(data(9, 9))
+                T11, T12, T22 = T[1:4, 1:4], T[1:4, 5:9], T[5:9, 5:9]
+                X = solve_sylvester_oracle(T11, T12, T22)        # T11 X − X T22 = −T12
+                @test eltype(X) == CT
+                R = T11 * X - X * T22 + T12
+                scale = maximum(abs, T11) * maximum(abs, X) + maximum(abs, X) * maximum(abs, T22) +
+                        maximum(abs, T12)
+                @test maximum(abs, R) <= 1e-70 * scale
+                A, B, C = data(4, 4), data(3, 3) + 4I, data(4, 3)
+                for prefer_complex_schur in (true, false)
+                    Y = schur_sylvester_midpoint(A, B, C; prefer_complex_schur)   # A Y + Y B = C
+                    @test maximum(abs, A * Y + Y * B - C) <= 1e-70 * maximum(abs, Y)
+                end
+            end
+            # a common eigenvalue is reported as LinearAlgebra reports it
+            @test_throws SingularException solve_sylvester_oracle(big.([1.0 2; 0 3]),
+                big.([1.0 1; 1 1]), big.([3.0 1; 0 5]))
+            # Float64 keeps the LAPACK path
+            @test eltype(solve_sylvester_oracle(randn(rng, 3, 3), randn(rng, 3, 2),
+                randn(rng, 2, 2) + 5I)) == Float64
+        end
+    end
+
+    # The candidate of verified_sylvester_enclosure is taken from the midpoints: for ball data it
+    # used to throw a MethodError on `complex(::Ball)` inside the Schur forms.
+    @testset "ball data, and BigFloat data, in verified_sylvester_enclosure" begin
+        rng = MersenneTwister(20261130)
+        A = randn(rng, 4, 4) + 3I
+        B = randn(rng, 3, 3) + 3I
+        C = randn(rng, 4, 3)
+        E = verified_sylvester_enclosure(BallMatrix(A, fill(1e-12, 4, 4)), BallMatrix(B),
+            BallMatrix(C))
+        @test _encloses(E, _exact_sylvester(A, B, C))
+        setprecision(BigFloat, 256) do
+            Eb = verified_sylvester_enclosure(big.(A), big.(B), big.(C))
+            @test _encloses(Eb, _exact_sylvester(big.(A), big.(B), big.(C)))
+            @test maximum(rad(Eb)) < 1e-60
+        end
+    end
 end
