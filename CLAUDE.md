@@ -47,14 +47,13 @@ Matrix multiplication has several variants (`MMul3/4/5`, Oishi–Rump complex pr
 - `decompositions/` — verified LU/Cholesky/QR/polar/Takagi, rigorous residual helpers, iterative refinement; `decompositions/svd/` holds rigorous SVD, Miyajima VBD, NJD, adaptive Ogita, precision-cascade SVD
 - `linear_system/` — Krawczyk, HBR, Gaussian elimination, shaving, inflation, Sylvester, preconditioning, overdetermined/least-squares, H-matrix solver
 - `matrix_classifiers/` & `matrix_properties/` — M-matrix test, regularity, determinant enclosures
-- `pseudospectra/` — rigorous resolvent/contour certification; `CertifScripts.jl` (serial + distributed)
 - `numerical_test/` — the startup rounding self-test
 
 `test/` mirrors `src/` directory-for-directory; `test/runtests.jl` is the index of every test file.
 
 ### Extensions (`ext/`, weakdeps in `Project.toml`)
 
-Loaded automatically when the trigger package is present: `IntervalArithmeticExt` (Interval↔Ball), `ArbNumericsExt`, `FFTExt` (rigorous FFT), `DistributedExt` (parallel pseudospectrum certification), `DoubleFloatsExt`, `MultiFloatsExt`, `GenericLinearAlgebraExt` (native-BigFloat verified decompositions — the `verified_*_gla` functions are *stubbed* in `src/BallArithmetic.jl` and implemented here), plus experimental `CUDAExt` / `CuTileExt` GPU paths.
+Loaded automatically when the trigger package is present: `IntervalArithmeticExt` (Interval↔Ball), `ArbNumericsExt`, `FFTExt` (rigorous FFT), `DoubleFloatsExt`, `MultiFloatsExt`, `GenericLinearAlgebraExt` (native-BigFloat verified decompositions — the `verified_*_gla` functions are *stubbed* in `src/BallArithmetic.jl` and implemented here), plus experimental `CUDAExt` / `CuTileExt` GPU paths.
 
 `GenericLinearAlgebra` and `GenericSchur` are regular `[deps]`, always loaded — no extension gate needed (used for BigFloat eigen/Schur where LAPACK is Float64-only).
 

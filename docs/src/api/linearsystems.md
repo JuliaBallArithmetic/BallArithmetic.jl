@@ -104,9 +104,6 @@ VerifyLssResult
 sylvester_miyajima_enclosure
 verified_sylvester_enclosure
 triangular_sylvester_miyajima_enclosure
-SylvesterResolventResult
-parametric_resolvent_bound
-ParametricResolventResult
 ```
 
 ### The Approximate Solution and the Triangular Route
@@ -117,26 +114,11 @@ Miyajima's theorems are not proved.
 
 ```@docs
 schur_sylvester_midpoint
+solve_sylvester_oracle
 BallArithmetic._sylvester_triangular_columns
 BallArithmetic._forward_substitution
 BallArithmetic._sylvester_triangular_direct_ball
 BallArithmetic._has_distinct_diagonal
-```
-
-### How the Two Inner Bounds Are Taken
-
-```@docs
-NormEstimator
-OneInfNorm
-FrobeniusNorm
-DInverseEstimator
-TriBacksub
-NeumannOneInf
-NeumannCollatz2
-CouplingEstimator
-CouplingNone
-CouplingARSolve
-CouplingOffDirect
 ```
 
 ## Matrix Regularity

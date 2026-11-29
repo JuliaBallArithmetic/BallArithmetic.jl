@@ -11,8 +11,6 @@ This section contains the complete API reference for BallArithmetic.jl, organize
 - [Linear Systems](api/linearsystems.md) - Verified linear system solvers
 - [Eigenvalues & SVD](api/eigenvalues.md) - Eigenvalue and singular value computation
 - [Algorithm Steps](api/internals.md) - the steps of the published algorithms, each named for its statement
-- [Pseudospectra](api/pseudospectra_api.md) - the resolvent bounds and the cells proved inside or outside
-- [CertifScripts](api/certifscripts.md) - Pseudospectra certification
 - [NumericalTest](api/numericaltest.md) - Testing utilities
 
 ```@index

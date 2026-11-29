@@ -178,10 +178,6 @@ include("decompositions/verified_polar.jl")
 include("decompositions/verified_takagi.jl")
 include("decompositions/polar_iterations.jl")
 
-include("pseudospectra/rigorous_contour.jl")
-include("pseudospectra/block_resolvent_floor.jl")
-include("pseudospectra/svd_frame_floor.jl")
-include("pseudospectra/pseudospectrum_cells.jl")
 include("matrix_classifiers/is_M_matrix.jl")
 
 include("matrix_properties/regularity.jl")
@@ -232,8 +228,6 @@ export select_subsquares, subsquares_method, multi_jacobi_method, interval_least
 include("linear_system/verified_linear_system_hmatrix.jl")
 export VerifiedLinearSystemResult, verified_linear_solve_hmatrix
 
-include("pseudospectra/sylvester_resolvent_bound.jl")
-include("pseudospectra/CertifScripts.jl")
 include("polynomials/poly_range.jl")
 include("fft/ball_fft.jl")
 include("linear_system/triangular_eigenvectors.jl")
@@ -243,17 +237,12 @@ export triangular_eigenvectors
 export sylvester_miyajima_enclosure, triangular_sylvester_miyajima_enclosure
 export verified_sylvester_enclosure, schur_sylvester_midpoint
 
-# The resolvent of a block triangular matrix through the similarity S(X)
-export SylvesterResolventResult, sylvester_resolvent_precompute, solve_sylvester_oracle
+# The Sylvester oracle and the bounds on triangular inverses that RigorousPseudospectra's
+# resolvent bound of a block triangular matrix uses
+export solve_sylvester_oracle
 export triangular_inverse_inf_norm_bound, triangular_inverse_one_norm_bound,
        triangular_inverse_two_norm_bound
 export psi_squared, similarity_condition_number
-export NormEstimator, OneInfNorm, FrobeniusNorm
-export DInverseEstimator, TriBacksub, NeumannOneInf, NeumannCollatz2
-export CouplingEstimator, CouplingNone, CouplingARSolve, CouplingOffDirect
-export ResolventBoundConfig, config_v1, config_v2, config_v3, config_v2p5
-export ParametricResolventResult, parametric_resolvent_bound, SVDWarmStart
-export estimate_2norm, find_optimal_split, compare_all_configs
 # Exported for RigorousPseudospectra, which uses them from outside the package
 export _float_up, _float_down, _conversion_error, _abs_lo, _triangular_inverse_bounds,
        _two_norm_from_one_inf, backward_substitution, forward_substitution, DenseBallMatrix

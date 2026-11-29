@@ -132,7 +132,8 @@ a vector of distinct indices) of the diagonal of its Schur form.
    [`triangular_sylvester_miyajima_enclosure`](@ref); and `P_c = Q P_T̃ Q*` in ball arithmetic.
 4. With `resolvent_bound ≥ ‖(zI − A)⁻¹‖₂` on a contour of length at most `2π·contour_radius` that
    has the selected eigenvalues of `A` inside and the others outside (for instance from
-   `CertifScripts.run_certification`), [`spectral_projector_error_bound`](@ref) gives
+   `CertifScripts.run_certification` of RigorousPseudospectra.jl),
+   [`spectral_projector_error_bound`](@ref) gives
    `b ≥ ‖P_A − P_c‖₂`, and the radius of every entry of the returned projector is increased by
    `b`: the result is then an enclosure of `P_A` for every matrix of the ball `A`.
 

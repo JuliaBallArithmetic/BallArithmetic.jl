@@ -1,5 +1,4 @@
 using BallArithmetic
-using BallArithmetic.CertifScripts
 using BallArithmetic.NumericalTest
 using Documenter
 using DocumenterCitations
@@ -14,7 +13,7 @@ DocMeta.setdocmeta!(BallArithmetic, :DocTestSetup, :(using BallArithmetic);
 
 makedocs(;
     plugins = [bib],
-    modules = [BallArithmetic, CertifScripts, NumericalTest],
+    modules = [BallArithmetic, NumericalTest],
     warnonly = [:missing_docs],
     authors = "Luca Ferranti, Isaia Nisoli",
     repo = Documenter.Remotes.GitHub("JuliaBallArithmetic", "BallArithmetic.jl"),
@@ -30,7 +29,6 @@ makedocs(;
         "Matrix Decompositions" => "decompositions.md",
         "SVD" => "svd.md",
         "Eigenvalues" => "eigenvalues.md",
-        "Pseudospectra" => "pseudospectra.md",
         "Linear Systems" => "linearsystems.md",
         "API" => [
             "Overview" => "API.md",
@@ -41,8 +39,6 @@ makedocs(;
             "Linear Systems" => "api/linearsystems.md",
             "Eigenvalues & SVD" => "api/eigenvalues.md",
             "Algorithm Steps" => "api/internals.md",
-            "Pseudospectra" => "api/pseudospectra_api.md",
-            "CertifScripts" => "api/certifscripts.md",
             "NumericalTest" => "api/numericaltest.md"
         ],
         "References" => "references.md"

@@ -417,8 +417,8 @@ bound comes with it, and none is needed. It is computed by LAPACK, through
 `Float64` and the solution converted back, so for a `BigFloat` matrix the solution is no more
 accurate than a `Float64` one.
 
-What `X` is used for is the similarity `S(X) = [I X; 0 I]` of
-[`sylvester_resolvent_precompute`](@ref), and the identity `S(X)⁻¹TS(X) = [T₁₁ R; 0 T₂₂]` with
+What `X` is used for is the similarity `S(X) = [I X; 0 I]` of `sylvester_resolvent_precompute`
+in RigorousPseudospectra.jl, and the identity `S(X)⁻¹TS(X) = [T₁₁ R; 0 T₂₂]` with
 `R = T₁₂ + T₁₁X − XT₂₂` holds for every `X`; the residual `R` is then enclosed in ball arithmetic
 for the `X` actually used. An inaccurate `X` leaves a larger `‖R‖₂` and a larger `κ₂(S(X))`, and
 so a weaker bound, and nothing else. A caller with a better `X` passes it as the `X_oracle` of

@@ -97,7 +97,7 @@ Outcome of [`verifyeigall`](@ref).
   `B` of the input. When the transformation failed they are the identity and `B`. For
   `:miyajima2014a` they are `X̃` and a ball matrix containing `X̃⁻¹B⁻¹AX̃` (`X̃⁻¹AX̃` for one
   matrix), empty when the method did not prove its basis nonsingular.
-  [`block_resolvent_floor`](@ref) reads them.
+  `block_resolvent_floor` of RigorousPseudospectra.jl reads them.
 """
 struct VerifyEigAllResult{T, CT}
     clusters::Vector{Vector{Int}}
@@ -764,7 +764,7 @@ uncertified columns by the eigenvectors of their block, which is the frame this 
 
 The reason for the variant is the similarity it returns. `κ₂(Q)` is one up to rounding where the
 eigenvector matrix of a non-normal matrix is ill conditioned, and
-[`block_resolvent_floor`](@ref) divides by that condition number.
+`block_resolvent_floor` of RigorousPseudospectra.jl divides by that condition number.
 """
 _rump2022a_schur(B::BallMatrix; maxiter::Integer = 20, inflate::Real = 0.1) =
     _rump2022a_thm2_2_core(B, _rump2022a_transform; maxiter, inflate, maxlevels = 0,
@@ -782,7 +782,7 @@ reached through [`verifyeigall`](@ref) with `method = :rump2022aschurstep6`.
 
 The similarity returned is then `Q` multiplied by those transformations, the identity outside
 the columns that were transformed again; it is unitary up to rounding only when the recursion
-did not run, and its condition number is what [`block_resolvent_floor`](@ref) bounds from
+did not run, and its condition number is what `block_resolvent_floor` of RigorousPseudospectra.jl bounds from
 `similarity`.
 """
 _rump2022a_schur_step6(B::BallMatrix; kwargs...) =
@@ -803,7 +803,7 @@ number of that eigenvector matrix is at most `kappa_max`, and are left as they a
 `cond` is computed in floating point and only selects the frame: every claim of the result is
 that of Theorem 2.2 on the enclosure of the transformed matrix, whatever frame was selected. The
 effect of the rule is that the condition number of the similarity returned, which
-[`block_resolvent_floor`](@ref) divides by, is a product of factors at most `kappa_max`; the
+`block_resolvent_floor` of RigorousPseudospectra.jl divides by, is a product of factors at most `kappa_max`; the
 price is that clusters which only an ill-conditioned frame separates stay uncertified.
 """
 function _rump2022a_conditioned(B::BallMatrix{T}; kappa_max::Real = inv(sqrt(eps(T))),

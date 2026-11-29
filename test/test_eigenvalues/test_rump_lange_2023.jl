@@ -115,19 +115,11 @@ end
         # the pair at distance 1e-12 is separated, into two eigenvectors known to about 1e-3
         @test all(length(v) == 1 for v in r.clusters)
         @test 1e-6 < maximum(rad(r.similarity)) < 1e-1
-        # with the threshold it is one cluster with a narrow invariant subspace, and the block
-        # resolvent floor of a Hermitian matrix is then the distance to the spectrum
+        # with the threshold it is one cluster with a narrow invariant subspace (its block
+        # resolvent floor, the distance to the spectrum, is tested in RigorousPseudospectra.jl)
         k = verifyeigall(HermitianBallMatrix(A); kappa = 1e-8)
         @test sort(length.(k.clusters)) == [1, 1, 1, 1, 2]
         @test maximum(rad(k.similarity)) < 1e-12
-        f = block_resolvent_floor(k)
-        @test f.kappa < 1 + 1e-8
-        for z in (0.7 + 0.3im, -5.0 + 0im, 3.5 + 2.0im)
-            truth = minimum(svdvals(A - z * I))
-            s = sigma_min_floor(f, z; near = true)
-            @test 0 < s <= truth * (1 + 1e-10)
-            @test s >= 0.99 * truth
-        end
         @test_throws MethodError verifyeigall(HermitianBallMatrix(A); maxiter = 3)
         @test_throws ArgumentError BallArithmetic._rumplange2023_eig(BallMatrix(randn(rng, 2, 3)))
     end

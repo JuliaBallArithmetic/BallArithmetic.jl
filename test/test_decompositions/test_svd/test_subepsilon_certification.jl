@@ -14,7 +14,7 @@ Key insight: Using BigFloat arithmetic throughout, we can:
 
 using Test
 using BallArithmetic
-using BallArithmetic.CertifScripts: ogita_svd_refine
+using BallArithmetic: ogita_svd_refine
 using LinearAlgebra
 
 @testset "Sub-ε Circle Certification" begin
