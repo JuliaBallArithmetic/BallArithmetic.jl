@@ -263,8 +263,11 @@ end
     for c in clb
         off[c, c] .= 0
     end
-    @test Float64(opnorm(off, Inf)) < 1e-10
+    # with the oracle solving in BigFloat the frame decouples to the working precision (1.3e-16
+    # when it solved in Float64)
+    @test Float64(opnorm(off, Inf)) < 1e-60
     X = BallArithmetic.solve_sylvester_oracle(Complex{BigFloat}.(A[1:2, 1:2]),
         Complex{BigFloat}.(A[1:2, 3:5]), Complex{BigFloat}.(A[3:5, 3:5]))
-    @test Float64(opnorm(A[1:2, 1:2] * X - X * A[3:5, 3:5] + A[1:2, 3:5], Inf)) < 1e-12
+    @test eltype(X) == Complex{BigFloat}
+    @test Float64(opnorm(A[1:2, 1:2] * X - X * A[3:5, 3:5] + A[1:2, 3:5], Inf)) < 1e-60
 end

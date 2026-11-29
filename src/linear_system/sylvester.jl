@@ -367,7 +367,9 @@ end
 An approximate solution of `A X + X B = C` in floating point: Schur forms `A = Q_A T_A Q_A*` and
 `B = Q_B T_B Q_B*` reduce the equation to `T_A Y + Y T_B = Q_A* C Q_B`, which is solved by
 `LinearAlgebra.sylvester`, and the solution is transformed back as `Q_A Y Q_B*`. This is the
-construction of Bartels and Stewart.
+construction of Bartels and Stewart. For element types other than `Float32` and `Float64` and
+their complex, LAPACK has no solver and the same construction is done in the data's own precision
+by `MatrixEquations.sylvc`.
 
 `prefer_complex_schur = true` takes the Schur forms of the complexified data, which makes `T_A`
 and `T_B` triangular rather than quasi-triangular.
@@ -382,6 +384,14 @@ R. H. Bartels and G. W. Stewart, *Algorithm 432: Solution of the matrix equation
 Comm. ACM **15**(9) (1972), 820-826, doi 10.1145/361573.361582 ([BartelsStewart1972](@cite)).
 """
 function schur_sylvester_midpoint(A, B, C; prefer_complex_schur::Bool = true)
+    # LAPACK's triangular solve is for Float32 and Float64 only; `LinearAlgebra.sylvester`
+    # recursed until StackOverflowError on BigFloat. Other types go to MatrixEquations' `sylvc`,
+    # the same construction in the data's own precision.
+    ET = promote_type(eltype(A), eltype(B), eltype(C))
+    if ET <: Union{AbstractFloat, Complex{<:AbstractFloat}} && !(real(ET) <: LinearAlgebra.BlasReal)
+        return prefer_complex_schur ? sylvc(complex.(A), complex.(B), complex.(C)) :
+               sylvc(A, B, C)
+    end
     SA = prefer_complex_schur ? schur(complex.(A)) : schur(A)
     SB = prefer_complex_schur ? schur(complex.(B)) : schur(B)
     Y = sylvester(SA.T, SB.T, -(SA.Z' * C * SB.Z))      # T_A Y + Y T_B = Q_A* C Q_B
@@ -404,7 +414,8 @@ may be passed.
 """
 function verified_sylvester_enclosure(A, B, C; X̃ = nothing,
         prefer_complex_schur::Bool = true)
-    X̃ === nothing && (X̃ = schur_sylvester_midpoint(A, B, C; prefer_complex_schur))
+    # the candidate is the solution for the midpoints; `mid` of a plain matrix is the matrix
+    X̃ === nothing && (X̃ = schur_sylvester_midpoint(mid(A), mid(B), mid(C); prefer_complex_schur))
     return sylvester_miyajima_enclosure(A, B, C, X̃)
 end
 
@@ -412,27 +423,51 @@ end
     solve_sylvester_oracle(T11::AbstractMatrix, T12::AbstractMatrix, T22::AbstractMatrix)
 
 An approximate solution `X` of the Sylvester equation `T₁₁X − XT₂₂ = −T₁₂`, in floating point: no
-bound comes with it, and none is needed. It is computed by LAPACK, through
-`LinearAlgebra.sylvester`, in `Float64`; for other element types the data are rounded to
-`Float64` and the solution converted back, so for a `BigFloat` matrix the solution is no more
-accurate than a `Float64` one.
+bound comes with it, and none is needed.
+
+* For `Float64` and `ComplexF64` data it is computed by LAPACK, through `LinearAlgebra.sylvester`;
+  `Float32` and `ComplexF32` data are solved there in double precision and the solution rounded
+  back.
+* For every other element type, `BigFloat` and `Complex{BigFloat}` among them, it is computed in
+  the data's own precision by `MatrixEquations.sylvc(T₁₁, −T₂₂, −T₁₂)`, which solves `AX + XB = C`
+  by the Schur method of Bartels and Stewart, the Schur forms coming from GenericSchur.
+
+A pair `T₁₁`, `T₂₂` with a common eigenvalue throws `SingularException` on either path, or
+`LAPACKException` from LAPACK.
 
 What `X` is used for is the similarity `S(X) = [I X; 0 I]` of
 [`sylvester_resolvent_precompute`](@ref), and the identity `S(X)⁻¹TS(X) = [T₁₁ R; 0 T₂₂]` with
 `R = T₁₂ + T₁₁X − XT₂₂` holds for every `X`; the residual `R` is then enclosed in ball arithmetic
 for the `X` actually used. An inaccurate `X` leaves a larger `‖R‖₂` and a larger `κ₂(S(X))`, and
-so a weaker bound, and nothing else. A caller with a better `X` passes it as the `X_oracle` of
-the precomputation instead.
+so a weaker bound, and nothing else: the oracle affects how tight the result is and not whether
+it is proved. A caller with a better `X` passes it as the `X_oracle` of the precomputation
+instead.
 """
 function solve_sylvester_oracle(T11::AbstractMatrix{CT}, T12::AbstractMatrix{CT},
         T22::AbstractMatrix{CT}) where {CT <: Complex}
     # sylvester(A, B, C) solves AX + XB + C = 0, so this is T11*X − X*T22 = −T12
     real(CT) === Float64 && return sylvester(T11, -T22, T12)
-    return CT.(sylvester(ComplexF64.(T11), -ComplexF64.(T22), ComplexF64.(T12)))
+    real(CT) === Float32 &&
+        return CT.(sylvester(ComplexF64.(T11), -ComplexF64.(T22), ComplexF64.(T12)))
+    return _sylvc_oracle(T11, T12, T22)
 end
 
 function solve_sylvester_oracle(T11::AbstractMatrix{T}, T12::AbstractMatrix{T},
         T22::AbstractMatrix{T}) where {T <: Real}
     T === Float64 && return sylvester(T11, -T22, T12)
-    return T.(sylvester(Float64.(T11), -Float64.(T22), Float64.(T12)))
+    T === Float32 && return T.(sylvester(Float64.(T11), -Float64.(T22), Float64.(T12)))
+    return _sylvc_oracle(T11, T12, T22)
+end
+
+# sylvc(A, B, C) solves AX + XB = C, so this is T11*X − X*T22 = −T12. MatrixEquations reports a
+# common eigenvalue by throwing a String beginning "ME:SingularException"; it is turned into the
+# `SingularException` that LinearAlgebra throws, which is what callers catch.
+function _sylvc_oracle(T11, T12, T22)
+    try
+        return sylvc(Matrix(T11), -Matrix(T22), -Matrix(T12))
+    catch err
+        err isa AbstractString && startswith(err, "ME:SingularException") &&
+            throw(SingularException(0))
+        rethrow()
+    end
 end
