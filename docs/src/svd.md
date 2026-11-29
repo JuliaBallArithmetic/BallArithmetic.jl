@@ -1,6 +1,7 @@
 # Singular Value Decomposition
 
-This page documents verified SVD computation and related tools.
+This page documents verified SVD computation and related tools. Every enclosure holds for every
+matrix of the ball.
 
 ## All singular values and singular subspaces
 
@@ -20,35 +21,24 @@ r.values                              # balls holding the 20 singular values
 s = verified_svd(Float64, A)          # the same result type, for the exact matrix A
 ```
 
-## Rigorous SVD
+## One ball per singular value
 
-The [`rigorous_svd`](@ref) function computes verified singular value decomposition with
-guaranteed error bounds on the singular values and vectors. It returns a
-[`RigorousSVDResult`](@ref) containing the factors and bounds.
+[`svdbox`](@ref) returns verified enclosures of all the singular values, one ball each, by the
+theorem chosen with `method` (by default Theorem 10 of [Miyajima2014](@cite), widened by a bound
+of `‖rad(A)‖₂` for a matrix with radii), with no claim on the singular subspaces. [`rigorous_svd`](@ref) certifies the midpoint SVD by Theorem 3.1 of
+[Rump2011](@cite) and, optionally, applies [`schur_gershgorin_enclosure`](@ref) to `Σ'Σ`; it
+returns a [`RigorousSVDResult`](@ref).
 
-## Adaptive Ogita SVD
+## Adaptive precision
 
-The [`adaptive_ogita_svd`](@ref) function uses iterative refinement to achieve tighter
-singular value bounds. This is particularly useful when high precision is needed.
-The refinement algorithm is based on Ref. [OgitaAishima2020](@cite).
+[`adaptive_ogita_svd`](@ref) computes the enclosures of [`rigorous_svd`](@ref) and, while their
+radii exceed a tolerance, refines the SVD of the midpoint by the method of
+[OgitaAishima2020](@cite) at doubled precision; the enclosures are widened by a bound of
+`‖rad(A)‖₂`, so that they hold for every matrix of the ball. [`ogita_svd_refine`](@ref) is one
+refinement, in floating point.
 
-Related functions:
-- [`ogita_svd_refine`](@ref) - Single refinement step
 - [`OgitaSVDRefinementResult`](@ref) - Result type for refinement
 - [`AdaptiveSVDResult`](@ref) - Result type for adaptive SVD
 
-## Block Gershgorin enclosure in the Schur basis
-
-The [`schur_gershgorin_enclosure`](@ref) function encloses the spectrum by inflated
-Gershgorin discs in a unitary basis of the midpoint matrix, grouped into clusters, and
-returns a [`SchurGershgorinResult`](@ref). The basis is permuted, not transformed, so the
-remainder is the off-block part of `Z*AZ`; for a basis that decouples the blocks see
-[`miyajima2014a_schurnewton`](@ref).
-
-## Singular Value Bounds
-
-Low-level functions for computing rigorous bounds on singular values:
-
-- [`svdbox`](@ref) - Box enclosure for singular values
-- [`collatz_upper_bound_L2_opnorm`](@ref) - Collatz bound for L2 operator norm
-- [`upper_bound_L2_opnorm`](@ref) - Upper bound on L2 operator norm
+The bounds of the spectral norm, [`upper_bound_L2_opnorm`](@ref) and
+[`collatz_upper_bound_L2_opnorm`](@ref) among them, are on the [Norm Bounds](norms.md) page.

@@ -26,21 +26,25 @@ makedocs(;
     ),
     pages = [
         "Home" => "index.md",
-        "Matrix Decompositions" => "decompositions.md",
-        "SVD" => "svd.md",
-        "Eigenvalues" => "eigenvalues.md",
+        "Balls and Ball Matrices" => "balls.md",
+        "Rounding and What Is Proved" => "rounding.md",
+        "Norm Bounds" => "norms.md",
         "Linear Systems" => "linearsystems.md",
+        "Matrix Decompositions" => "decompositions.md",
+        "Eigenvalues" => "eigenvalues.md",
+        "SVD" => "svd.md",
         "Discrete Fourier Transform" => "fft.md",
+        "BigFloat and Other Precisions" => "precisions.md",
         "API" => [
             "Overview" => "API.md",
             "Core Types" => "api/core.md",
             "Arithmetic & Rounding" => "api/arithmetic.md",
+            "NumericalTest" => "api/numericaltest.md",
             "Norm Bounds & Matrix Classes" => "api/normbounds.md",
-            "Matrix Decompositions" => "api/decompositions_api.md",
             "Linear Systems" => "api/linearsystems.md",
+            "Matrix Decompositions" => "api/decompositions_api.md",
             "Eigenvalues & SVD" => "api/eigenvalues.md",
-            "Algorithm Steps" => "api/internals.md",
-            "NumericalTest" => "api/numericaltest.md"
+            "Algorithm Steps" => "api/internals.md"
         ],
         "Changes" => "changes.md",
         "References" => "references.md"

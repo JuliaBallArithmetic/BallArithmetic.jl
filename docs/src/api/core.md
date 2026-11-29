@@ -64,12 +64,8 @@ check_enclosure(::BallArray)
 ## The `Base` interface of the ball types
 
 What follows is the arithmetic and the array interface that `Ball`, `BallArray`, `BallMatrix` and
-`BallVector` add to `Base`. Every operation returns an enclosure: the midpoint is the
-floating-point result and the radius carries the radii of the operands together with a bound on
-the rounding of the midpoint, accumulated with the directed operations of
-[Arithmetic and Rounding](arithmetic.md). The comparisons are the exception, and the one place
-where a result is *not* a proof of anything about the enclosed sets: they compare midpoints, so
-that balls can be sorted, and a rigorous "certainly less than" is `sup(a) < inf(b)`.
+`BallVector` add to `Base`; what an operation returns, and the exception of the comparisons, is
+described under [Arithmetic](@ref) on the [Balls and Ball Matrices](../balls.md) page.
 
 ### Scalar arithmetic
 

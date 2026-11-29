@@ -1375,3 +1375,19 @@ the bound. The frames that exist: the eigenvector matrix (`:rump2022a`), the Sch
     of approximate LU, QR, Cholesky, polar and Takagi factors (the `refine_*` routines removed in
     0237069, which had no source for the step they took) is not planned: no published refinement
     of those factors was found on Crossref.
+
+59. **The manual tells the story in the wrong order: review it, 2026-11-29** (Isaia: "they are a
+    mess, how it is possible that sylvester equations are on the front page, before the BallMatrix
+    constructors? The story is badly told!!!"). On `index.md` at 767a1bd the sections run
+    Installation, The types, A first example, Rounding mode, Sylvester equations, `BallMatrix`
+    (with Arithmetic and Rounding-mode controlled products): a specialised solver comes before
+    the constructors of the type every other page uses. To review the manual as a whole, page by
+    page, for the order in which a reader meets things: the types and their constructors first,
+    then the arithmetic and the rounding, then the routines by subject, each page saying what it
+    certifies before how. The pages of `make.jl` and the split between the subject pages and the
+    `api/` pages are part of the review.
+    First pass, 2026-11-29, in the order Isaia approved: Home (what a result is, installation, a
+    first example, the map of the manual), Balls and Ball Matrices, Rounding and What Is Proved,
+    Norm Bounds, Linear Systems (with the Sylvester equations), Matrix Decompositions,
+    Eigenvalues, SVD, FFT, BigFloat and Other Precisions; the API pages in the same order. Text
+    moved, not rewritten. Still to do: read each page for what it certifies before how.
