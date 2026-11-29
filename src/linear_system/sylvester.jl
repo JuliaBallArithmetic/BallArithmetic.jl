@@ -369,7 +369,8 @@ An approximate solution of `A X + X B = C` in floating point: Schur forms `A = Q
 `LinearAlgebra.sylvester`, and the solution is transformed back as `Q_A Y Q_B*`. This is the
 construction of Bartels and Stewart. For element types other than `Float32` and `Float64` and
 their complex, LAPACK has no solver and the same construction is done in the data's own precision
-by `MatrixEquations.sylvc`.
+by `MatrixEquations.sylvc` ([VargaEtAl2026](@cite)), with the Schur forms of GenericSchur
+([Smith2026](@cite)).
 
 `prefer_complex_schur = true` takes the Schur forms of the complexified data, which makes `T_A`
 and `T_B` triangular rather than quasi-triangular.
@@ -429,8 +430,9 @@ bound comes with it, and none is needed.
   `Float32` and `ComplexF32` data are solved there in double precision and the solution rounded
   back.
 * For every other element type, `BigFloat` and `Complex{BigFloat}` among them, it is computed in
-  the data's own precision by `MatrixEquations.sylvc(T₁₁, −T₂₂, −T₁₂)`, which solves `AX + XB = C`
-  by the Schur method of Bartels and Stewart, the Schur forms coming from GenericSchur.
+  the data's own precision by `MatrixEquations.sylvc(T₁₁, −T₂₂, −T₁₂)` of [VargaEtAl2026](@cite),
+  which solves `AX + XB = C` by the Schur method of Bartels and Stewart
+  ([BartelsStewart1972](@cite)), the Schur forms coming from GenericSchur ([Smith2026](@cite)).
 
 A pair `T₁₁`, `T₂₂` with a common eigenvalue throws `SingularException` on either path, or
 `LAPACKException` from LAPACK.

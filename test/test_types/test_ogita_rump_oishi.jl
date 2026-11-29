@@ -127,6 +127,27 @@ end
         end
         @test mid(C0) == mid(C1)
     end
+
+    # Called under a directed rounding mode, the product sets round-to-nearest for the midpoint,
+    # which Proposition 5.5 assumes; before it did, the accumulation ran in the caller's mode and
+    # the ball missed the product (on Julia 1.13 with `-t 1,0`, and on nightly with any threads)
+    @testset "an ambient directed rounding does not reach the midpoint" begin
+        for CT in (Float64, ComplexF64), mode in (RoundUp, RoundDown, RoundToZero)
+            A = BallMatrix(randn(rng, CT, 11, 11))
+            B = BallMatrix(randn(rng, CT, 11, 11))
+            C = setrounding(Float64, mode) do
+                mmul_ogita_rump_oishi_2005(A, B)
+            end
+            @test _encloses_midproduct(A, B, C)
+            @test mid(C) == mid(mmul_ogita_rump_oishi_2005(A, B))
+        end
+        # the check each task makes
+        @test BA._check_round_to_nearest(Float64) === nothing
+        @test_throws ErrorException setrounding(() -> BA._check_round_to_nearest(Float64),
+            Float64, RoundUp)
+        @test_throws ErrorException setrounding(() -> BA._check_round_to_nearest(BigFloat),
+            BigFloat, RoundDown)
+    end
 end
 
 # the exact product, in rationals
