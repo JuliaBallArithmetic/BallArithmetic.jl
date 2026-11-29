@@ -81,7 +81,7 @@
             @test eltype(BB.r) == BigFloat
         end
     end
-@testset "interval of a complex ball, and BallMatrix of a matrix of balls" begin
+@testset "interval of a complex ball; BallMatrix of a matrix of balls and of a ball matrix" begin
     # the rectangle contains the disk, with outward rounding: a radius of an ulp of the
     # centre must move both ends
     c = 1.0 + 2.0im
@@ -93,13 +93,19 @@
     setprecision(BigFloat, 200) do
         bb = Ball(BigFloat(1) / 3 + im * BigFloat(2) / 7, BigFloat(2)^-150)
         zb = IntervalArithmetic.interval(bb)
-        @test IntervalArithmetic.inf(real(zb)) <= real(bb.c) - bb.r
-        @test real(bb.c) + bb.r <= IntervalArithmetic.sup(real(zb))
-        @test IntervalArithmetic.inf(imag(zb)) <= imag(bb.c) - bb.r
+        # c ± r of two 200-bit numbers is exact at 400 bits
+        lo_re, hi_re, lo_im = setprecision(BigFloat, 400) do
+            big(real(bb.c)) - big(bb.r), big(real(bb.c)) + big(bb.r), big(imag(bb.c)) - big(bb.r)
+        end
+        @test IntervalArithmetic.inf(real(zb)) <= lo_re
+        @test hi_re <= IntervalArithmetic.sup(real(zb))
+        @test IntervalArithmetic.inf(imag(zb)) <= lo_im
     end
     M = [Ball(1.0, 0.5) Ball(2.0, 0.25); Ball(-1.0, 0.0) Ball(0.0, 1.0)]
     BM = BallMatrix(M)
     @test BM.c == [1.0 2.0; -1.0 0.0] && BM.r == [0.5 0.25; 0.0 1.0]
-    @test BallMatrix(BM).c == BM.c && BallMatrix(BM).r == BM.r
+    # a ball matrix passed to BallMatrix keeps its storage, and with it the set it is
+    H = HermitianBallMatrix([2.0 1.0; 1.0 3.0], [0.1 0.2; 0.2 0.1])
+    @test BallMatrix(H).c === H.c && BallMatrix(H).r === H.r
 end
 end
