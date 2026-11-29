@@ -20,7 +20,7 @@
 # Polynomials are real coefficient vectors in ASCENDING order:
 # `coeffs = [c₀, c₁, …, c_d]` ↦ p(x) = Σ cₖ xᵏ (the `evalpoly` convention).
 #
-# Moved here from RigorousPseudospectra, where it did not belong; it is a separate problem and may
+# Moved here from CertifiedPseudospectra, where it did not belong; it is a separate problem and may
 # later become a package of its own.
 
 export range_bisect, range_critical, ball_horner, PolyRange

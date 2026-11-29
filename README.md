@@ -25,7 +25,7 @@ BallArithmetic requires Julia 1.12 or later. From the Julia REPL:
 
 - [IntervalArithmetic.jl](https://github.com/JuliaIntervals/IntervalArithmetic.jl) - Interval arithmetic with inf-sup representation
 - [ArbNumerics.jl](https://github.com/JeffreySarnoff/ArbNumerics.jl) - Wraps the [Arb](https://arblib.org/) library for arbitrary-precision ball arithmetic
-- [RigorousPseudospectra.jl](https://github.com/JuliaBallArithmetic/RigorousPseudospectra.jl) - Certified pseudospectra and resolvent bounds, built on BallArithmetic; it holds `CertifScripts` and the code that left this package in version 0.4.0
+- [CertifiedPseudospectra.jl](https://github.com/JuliaBallArithmetic/CertifiedPseudospectra.jl) - Certified pseudospectra and resolvent bounds, built on BallArithmetic; it holds `CertifScripts` and the code that left this package in version 0.4.0
 
 ## Features
 
@@ -85,7 +85,7 @@ Features include:
 
 ### Additional Features
 
-- **Pseudospectra**: moved to [RigorousPseudospectra.jl](https://github.com/JuliaBallArithmetic/RigorousPseudospectra.jl), together with `CertifScripts` and its Distributed extension
+- **Pseudospectra**: moved to [CertifiedPseudospectra.jl](https://github.com/JuliaBallArithmetic/CertifiedPseudospectra.jl), together with `CertifScripts` and its Distributed extension
 - **Matrix regularity verification**
 - **Determinant enclosures**
 - **M-matrix classification**

@@ -42,7 +42,7 @@ makedocs(;
             "Algorithm Steps" => "api/internals.md",
             "NumericalTest" => "api/numericaltest.md"
         ],
-        "Changes in 0.4.0" => "changes.md",
+        "Changes" => "changes.md",
         "References" => "references.md"
     ])
 

@@ -356,7 +356,7 @@ end
 # SCALAR BOUNDS BUILT ON THE OPERATIONS   #
 ###########################################
 #
-# Moved here from RigorousPseudospectra, which computed them with its own one-ulp-outward helpers.
+# Moved here from CertifiedPseudospectra, which computed them with its own one-ulp-outward helpers.
 # They are built on the correctly rounded `add_up`, ..., `sqrt_down` above (RoundingEmulator for
 # Float32 and Float64, MPFR for BigFloat), which never change the hardware rounding mode, so they
 # are safe inside `Threads.@threads`.

@@ -1,9 +1,16 @@
+# Changes in 0.4.1
+
+Documentation only; no code changes.
+
+- The manual of 0.4.0: installation, a first example, the changes page, the FFT and norm-bound pages, and the examples and statements that were stale or false (#81).
+- The package that holds the pseudospectra code is named CertifiedPseudospectra.jl.
+
 # Changes in 0.4.0
 
 ## Breaking changes
 
 - **Julia 1.12 is the minimum version** (was 1.10).
-- **Pseudospectra moved to [RigorousPseudospectra.jl](https://github.com/JuliaBallArithmetic/RigorousPseudospectra.jl).** `CertifScripts`, `Enclosure`, `compute_enclosure`, `bound_resolvent`, `run_certification`, `sylvester_resolvent_precompute`, `parametric_resolvent_bound`, the resolvent-bound configurations and estimators, the `Distributed` extension and the JLD2 dependency are no longer in BallArithmetic. Use `RigorousPseudospectra.CertifScripts` instead.
+- **Pseudospectra moved to [CertifiedPseudospectra.jl](https://github.com/JuliaBallArithmetic/CertifiedPseudospectra.jl).** `CertifScripts`, `Enclosure`, `compute_enclosure`, `bound_resolvent`, `run_certification`, `sylvester_resolvent_precompute`, `parametric_resolvent_bound`, the resolvent-bound configurations and estimators, the `Distributed` extension and the JLD2 dependency are no longer in BallArithmetic. Use `CertifiedPseudospectra.CertifScripts` instead.
 - **Result types: one proof flag, `certified`.** Fields such as `precomputation_success`, `success` and `is_regular` are renamed `certified`; the 0.3 names still resolve with a deprecation warning. `iscertified(result)` works on every result type.
 - **Verified decompositions** (`verified_lu`, `verified_qr`, `verified_cholesky`, `verified_polar`, `verified_takagi`) now follow Rump and Ogita (2024) and take the arithmetic of the enclosure as a leading type argument; the suffixed variants are removed.
 - **Eigenvalue enclosures are chosen by dispatch:** complex discs for a ball matrix, real intervals for a point matrix that is Hermitian by type. The `hermitian` keywords are removed.

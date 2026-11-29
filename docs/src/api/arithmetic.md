@@ -48,7 +48,7 @@ The two macros rewrite a whole expression into these operations.
 
 ### Conversion to a float with directed rounding
 
-These two are exported, despite the leading underscore, so that RigorousPseudospectra.jl can call
+These two are exported, despite the leading underscore, so that CertifiedPseudospectra.jl can call
 them from outside the package.
 
 ```@docs

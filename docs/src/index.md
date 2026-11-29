@@ -22,7 +22,7 @@ BallArithmetic requires Julia 1.12 or later. From the Julia REPL:
 ```
 
 The changes of version 0.4.0, among them the move of the pseudospectra code to
-[RigorousPseudospectra.jl](https://github.com/JuliaBallArithmetic/RigorousPseudospectra.jl), are
+[CertifiedPseudospectra.jl](https://github.com/JuliaBallArithmetic/CertifiedPseudospectra.jl), are
 listed in [Changes in 0.4.0](@ref).
 
 ## The types

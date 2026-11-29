@@ -7,7 +7,7 @@
 #
 # The name was not always the same. In version 0.3.0 the same flag was called `success` on some
 # types, `verified` on others, `is_regular` on the regularity test and `precomputation_success`
-# on the Sylvester precomputation, which is now in RigorousPseudospectra.jl and keeps its own
+# on the Sylvester precomputation, which is now in CertifiedPseudospectra.jl and keeps its own
 # entry there; `certified` replaced all of them in 0.4. The old spellings
 # still resolve, through `getproperty`, with a deprecation warning, and `_RENAMED_FLAGS` below is
 # the table of which name belonged to which type.
@@ -38,7 +38,7 @@ eigenvalue results and on most of the linear system solvers, `verified` on
 [`RumpOishi2024Result`](@ref) and [`VerifiedLinearSystemResult`](@ref), and `is_regular` on
 [`RegularityResult`](@ref). Code that calls `iscertified` reads the flag in either version. The
 Sylvester precomputation, whose flag was `precomputation_success`, and the parametric resolvent
-bound moved to RigorousPseudospectra.jl, which adds its methods of `iscertified` for them.
+bound moved to CertifiedPseudospectra.jl, which adds its methods of `iscertified` for them.
 
 A type that carries no such flag raises an `ArgumentError` naming it, in place of returning
 `false`: a `false` would read as "not proved", which is a claim about a computation that the type
