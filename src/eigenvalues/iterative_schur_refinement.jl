@@ -446,7 +446,9 @@ precision (`Float64`), `T0` upper triangular.
    `W²`, `W³` in low precision; `Σ = 2I + 2W − Y − YW + W² + W³` and `Q ← ½ Q Σ` in high
    precision.
 
-`hp` is the high precision: BigFloat at the current precision, or a type such as `Double64`.
+`hp` is the high precision: BigFloat at the current precision, or another floating-point type
+such as `Double64` or a `MultiFloat`, which BallArithmetic does not depend on: the caller loads
+DoubleFloats.jl or MultiFloats.jl to pass one.
 The iteration stops when `‖E‖/‖A‖ ≤ tol`. The result is in floating point: its two norms are
 diagnostics, not bounds. The paper reports that the iteration can fail when eigenvalues are
 poorly separated (its Example 3), the entries of `L` growing until they are not numbers.
@@ -568,7 +570,8 @@ end
 
 # Helper function for converting to high precision
 # The data in the high precision of the refinement: BigFloat at the current precision, or the
-# given floating-point type (Double64, a MultiFloat).
+# given floating-point type (Double64, a MultiFloat), which the caller loads: BallArithmetic does
+# not depend on DoubleFloats.jl or MultiFloats.jl.
 _to_high(::Type{BigFloat}, A::AbstractMatrix{<:Real}) = _to_bigfloat(A)
 _to_high(::Type{BigFloat}, A::AbstractMatrix{<:Complex}) = _to_bigfloat(A)
 _to_high(::Type{H}, A::AbstractMatrix{<:Real}) where {H} = Matrix{H}(A)

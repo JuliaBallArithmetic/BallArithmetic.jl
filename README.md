@@ -13,10 +13,19 @@ Ball Arithmetic represents real and complex numbers as balls: a center `c` and r
 
 This package focuses on **verified numerical linear algebra**, implementing algorithms from the research of Rump, Miyajima, Ogita, Oishi, and collaborators to provide a posteriori guaranteed error bounds for matrix computations.
 
+## Installation
+
+BallArithmetic requires Julia 1.12 or later. From the Julia REPL:
+
+```julia
+] add BallArithmetic
+```
+
 ### Related Packages
 
 - [IntervalArithmetic.jl](https://github.com/JuliaIntervals/IntervalArithmetic.jl) - Interval arithmetic with inf-sup representation
 - [ArbNumerics.jl](https://github.com/JeffreySarnoff/ArbNumerics.jl) - Wraps the [Arb](https://arblib.org/) library for arbitrary-precision ball arithmetic
+- [RigorousPseudospectra.jl](https://github.com/JuliaBallArithmetic/RigorousPseudospectra.jl) - Certified pseudospectra and resolvent bounds, built on BallArithmetic; it holds `CertifScripts` and the code that left this package in version 0.4.0
 
 ## Features
 
@@ -85,6 +94,7 @@ Features include:
 
 ```julia
 using BallArithmetic
+using LinearAlgebra
 
 # Create a ball matrix
 A = BallMatrix([1.0 2.0; 3.0 4.0])
@@ -142,17 +152,17 @@ iv_back = interval(b)
 
 ### ArbNumerics.jl Extension
 
-Convert arbitrary-precision `ArbReal` and `ArbComplex` matrices to `BallMatrix{Float64}` while preserving rigorous error bounds:
+Convert matrices of `ArbReal` and `ArbComplex` to ball matrices whose balls contain the Arb balls: `BallMatrix(A)` gives a `BallMatrix{BigFloat}` with the Arb radii, and `BallMatrix(Float64, A)` a `BallMatrix{Float64}` whose radii also hold the rounding of the midpoints to Float64:
 
 ```julia
 using BallArithmetic, ArbNumerics
 
 # High-precision Arb computation
 setprecision(ArbReal, 256)
-A_arb = ArbReal[ArbReal("1.1") ArbReal("2.2"); ArbReal("3.3") ArbReal("4.4")]
+A_arb = [ArbReal("1.1") ArbReal("2.2"); ArbReal("3.3") ArbReal("4.4")]
 
-# Convert to BallMatrix with rigorous rounding error accounting
-A_ball = BallMatrix(A_arb)
+A_ball = BallMatrix(A_arb)             # BigFloat midpoints and radii
+A_ball64 = BallMatrix(Float64, A_arb)   # Float64, the rounding of the midpoints in the radii
 ```
 
 ### Discrete Fourier transform, and the FFTW.jl extension
@@ -169,14 +179,13 @@ y = ball_fft(v)            # every transform of a vector in v is in y
 ```
 
 A transform needs the roots of unity of its size, rounded to nearest, which is what the proof of
-the bound assumes. They are computed once per size and kept; the first octant is evaluated in
-`BigFloat` and the rest of the half-circle follows from a swap of the two parts and a change of
-sign, both exact, so the table is the correctly rounded one. For repeated transforms of one
-size, and above all for a large one, take a plan: it holds the table, so the size is paid once
-and the memory is released with the plan.
+the bound assumes. They are computed once per size and kept for the rest of the session; the first octant is evaluated in `BigFloat` with 64 guard bits and rounded once, and the
+rest of the half-circle follows from a swap of the two parts and a change of sign, both exact. A
+plan, from `plan_ball_fft`, holds the table and the rounding constant of one size, and transforms
+vectors of that length only.
 
 ```julia
-p = plan_ball_fft(1 << 28)          # the table: 2^27 complex numbers, some seconds to build
+p = plan_ball_fft(1024)             # the table of the roots of unity of order 1024
 y = ball_fft(v, p)                  # as ball_fft(v), with that table
 ```
 
@@ -207,11 +216,12 @@ The library uses IEEE 754 directed rounding modes via `setrounding(T, RoundUp)` 
 Key papers implemented in this package:
 
 - Rump, S.M. (1999). "Fast and Parallel Interval Arithmetic". *BIT Numerical Mathematics* 39(3), 534-554.
-- Miyajima, S. (2012). "Verified computation for the Hermitian eigenvalue problem". *Reliable Computing*.
-- Miyajima, S. (2013). "Fast verified computation for the solution of the Sylvester equation". *Numerical Algorithms*.
-- Rump, S.M. (2022). "Verified Error Bounds for All Eigenvalues and Eigenvectors of a Matrix".
-- Rump, S.M., Lange, M. (2023). "Verified eigenvalue and singular value computation".
-- Oishi, S., Rump, S.M. (2024). "Verified norm bounds for matrices".
+- Miyajima, S. (2010). "Fast enclosure for all eigenvalues in generalized eigenvalue problems". *Journal of Computational and Applied Mathematics* 233(11), 2994-3004.
+- Miyajima, S. (2013). "Fast enclosure for solutions of Sylvester equations". *Linear Algebra and its Applications* 439(4), 856-878.
+- Rump, S.M. (2022). "Verified Error Bounds for All Eigenvalues and Eigenvectors of a Matrix". *SIAM Journal on Matrix Analysis and Applications* 43(4), 1736-1754.
+- Rump, S.M., Lange, M. (2023). "Fast computation of error bounds for all eigenpairs of a Hermitian and all singular pairs of a rectangular matrix with emphasis on eigen- and singular value clusters". *Journal of Computational and Applied Mathematics* 434, 115332.
+- Rump, S.M., Oishi, S. (2024). "A note on Oishi's lower bound for the smallest singular value of linearized Galerkin equations". *Japan Journal of Industrial and Applied Mathematics* 41(2), 1097-1104.
+- Rump, S.M., Ogita, T. (2024). "Verified Error Bounds for Matrix Decompositions". *SIAM Journal on Matrix Analysis and Applications* 45(4), 2155-2183.
 
 See the [documentation](https://JuliaBallArithmetic.github.io/BallArithmetic.jl/stable/) for the complete reference list.
 

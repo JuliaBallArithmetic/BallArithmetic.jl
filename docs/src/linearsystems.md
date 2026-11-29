@@ -10,8 +10,10 @@ matrix properties and desired tightness of bounds.
 
 ## Krawczyk Method
 
-The Krawczyk method uses interval Newton iteration to verify and refine solutions.
-See `src/linear_system/Krawczyk.jl` for the basic implementation.
+[`krawczyk_linear_system`](@ref) encloses the solution of `A x = b` for every matrix of the
+ball `A` and every vector of the ball `b`, by the iteration of [Krawczyk1969](@cite) with the
+inflation of [Rump2010](@cite), as in [`verifylss`](@ref); when the inclusion test succeeds, `A` is
+proved nonsingular and the returned [`KrawczykResult`](@ref) has `certified` set to `true`.
 
 ## HBR Method
 

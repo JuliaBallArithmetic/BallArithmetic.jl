@@ -1359,3 +1359,19 @@ the bound. The frames that exist: the eigenvector matrix (`:rump2022a`), the Sch
         ("50-90% cache hit rate");
       - "Ogita's refinement" without the reference: `adaptive_ogita_svd`, `dowork_ogita`,
         `dowork_ogita_bigfloat`, `run_certification_ogita`.
+
+58. **Iterative refinement of the SVD after Ogita and Aishima (2020), for a future release,
+    2026-11-29** (Isaia: "put in the todo to implement in the future schwarz et al and
+    Uchino-Terao-Ozaki... for the rest, this is too much work for a release"). `ogita_svd_refine`
+    is Algorithm 1 of Ogita and Aishima (2020). Two later papers on the same refinement, found on
+    Crossref by title and not yet read:
+    - T. Uchino, T. Terao and K. Ozaki, "Acceleration of iterative refinement for singular value
+      decomposition", Numer. Algorithms (2023), doi:10.1007/s11075-023-01596-9
+      (`~/Library/Reviewed/UchinoEtAl2023`);
+    - Schwarz, Larsen, Rodriguez and Kruglyak, "Mixed-Precision SVD on GPUs via Ogita–Aishima
+      Iterative Refinement", ACM Trans. Math. Softw. (2026), doi:10.1145/3860899 (not in the
+      library).
+    To implement each in full, against its statements, beside `ogita_svd_refine`. The refinement
+    of approximate LU, QR, Cholesky, polar and Takagi factors (the `refine_*` routines removed in
+    0237069, which had no source for the step they took) is not planned: no published refinement
+    of those factors was found on Crossref.

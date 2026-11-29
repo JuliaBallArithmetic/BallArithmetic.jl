@@ -118,7 +118,8 @@ function _triangular_ball(B::BallMatrix{T}, uplo::Symbol; unit::Bool = false) wh
 end
 
 # The floating-point matrix X in the arithmetic of the "oracle": the number type in which the
-# approximate factorisation is computed (`Double64`, a `MultiFloat`, …). `nothing` means the
+# approximate factorisation is computed (`Double64`, a `MultiFloat`, …, from packages the caller
+# loads, since BallArithmetic depends on neither). `nothing` means the
 # working arithmetic itself. The factors come back converted to the working arithmetic, and from
 # there on they are only approximations that the method verifies, so the type of the oracle has
 # no part in the proof; it decides how small the perturbed identity is.

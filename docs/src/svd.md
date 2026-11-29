@@ -2,6 +2,24 @@
 
 This page documents verified SVD computation and related tools.
 
+## All singular values and singular subspaces
+
+[`verifysvdall`](@ref) takes a `BallMatrix` and returns a [`VerifySvdAllResult`](@ref) with
+enclosures of all the singular values of every matrix of the ball and of bases of the left and
+right singular subspaces, clusters of close singular values being enclosed together, by the
+method of [RumpLange2023](@cite). [`verified_svd`](@ref) applies it to a matrix with exact
+entries, `Float64` or `BigFloat`, real or complex, computed in the arithmetic given as its
+leading argument (BigFloat by default).
+
+```julia
+using BallArithmetic
+
+A = randn(30, 20)
+r = verifysvdall(BallMatrix(A))       # A as a ball matrix of radius zero
+r.values                              # balls holding the 20 singular values
+s = verified_svd(Float64, A)          # the same result type, for the exact matrix A
+```
+
 ## Rigorous SVD
 
 The [`rigorous_svd`](@ref) function computes verified singular value decomposition with

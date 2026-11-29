@@ -1,8 +1,5 @@
 # References
 
 ```@bibliography
-```
-
-```@bibliography
 *
 ```

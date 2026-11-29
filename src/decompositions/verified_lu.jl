@@ -136,9 +136,10 @@ for `m < n` the column permutation of Section 3.4 of the paper.
   factors. `Float64` with a BigFloat input raises.
 - `precision_bits`: the BigFloat precision. A BigFloat input with more digits is rounded to it
   and the rounding is enclosed.
-- `oracle`: a floating-point type (`Double64`, a `MultiFloat`) in which the approximate
-  factorisation the method starts from is computed, in place of the working arithmetic;
-  `nothing`, the default, means the working arithmetic. It has no part in the verification:
+- `oracle`: a floating-point type in which the approximate factorisation the method starts
+  from is computed, in place of the working arithmetic; `nothing`, the default, means the
+  working arithmetic. BallArithmetic depends on no such type: to pass `Double64` or a
+  `MultiFloat`, load DoubleFloats.jl or MultiFloats.jl first. It has no part in the verification:
   the factors are enclosed from residuals in the working arithmetic whatever their accuracy,
   which only decides how small the radii come out. The same keyword is taken by
   [`verified_cholesky`](@ref), [`verified_qr`](@ref), [`verified_polar`](@ref) and

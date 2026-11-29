@@ -6,14 +6,73 @@ CurrentModule = BallArithmetic
 
 Documentation for [BallArithmetic](https://github.com/JuliaBallArithmetic/BallArithmetic.jl).
 
-In this package we use the tecniques first introduced in Ref. [Rump1999](@cite), following the more recent work Ref. [RevolTheveny2013](@cite)
-to implement a rigorous matrix product in mid-radius arithmetic.
+In this package we use the techniques first introduced in Ref. [Rump1999](@cite), following the
+more recent work Ref. [RevolTheveny2013](@cite), to implement a rigorous matrix product in
+midpoint-radius arithmetic.
 
-This allows to implement numerous algorithms developed by Rump, Miyajima,
-Ogita and collaborators to obtain a posteriori guaranteed bounds.
+This allows us to implement numerous algorithms developed by Rump, Miyajima, Ogita and
+collaborators to obtain a posteriori guaranteed bounds.
 
-The main object are BallMatrices, i.e., midpoint matrices equipped with
-non-negative radii that provide rigorous entrywise enclosures.
+## Installation
+
+BallArithmetic requires Julia 1.12 or later. From the Julia REPL:
+
+```julia
+] add BallArithmetic
+```
+
+The changes of version 0.4.0, among them the move of the pseudospectra code to
+[RigorousPseudospectra.jl](https://github.com/JuliaBallArithmetic/RigorousPseudospectra.jl), are
+listed in [Changes in 0.4.0](@ref).
+
+## The types
+
+- [`Ball`](@ref)`{T, NT}`: a scalar ball, the set `{x : |x - c| ≤ r}` with centre `c` of type
+  `NT`, real or complex, and radius `r` of type `T`.
+- [`BallMatrix`](@ref)`{T, NT}`: a matrix of balls, stored as a matrix of centres and a separate
+  matrix of radii, so that products can be formed by BLAS on the centres.
+- [`BallVector`](@ref)`{T, NT}`: a vector of balls, stored in the same way.
+
+## A first example
+
+```@example quickstart
+using BallArithmetic
+using LinearAlgebra
+
+# a ball matrix with radius zero
+A = BallMatrix([1.0 2.0; 3.0 4.0])
+
+# the same matrix with every diagonal entry widened by 0.01
+A_uncertain = A + Ball(0.0, 0.01) * I
+
+# discs whose union contains the eigenvalues of every matrix of the ball
+result = rigorous_eigenvalues(A_uncertain)
+result.eigenvalues
+```
+
+```@example quickstart
+# an enclosure of the solution of A x = b
+b = BallVector([1.0, 2.0])
+x = krawczyk_linear_system(A, b)
+iscertified(x), x.solution
+```
+
+When `iscertified(x)` is `true`, the solution of every system of the ball lies in `x.solution`;
+[Whether a Result Is Proved](@ref) describes the flag that every result type carries.
+
+## Rounding mode
+
+The bounds are obtained with the IEEE 754 directed rounding modes, set by
+`setrounding(T, RoundUp)` and `setrounding(T, RoundDown)`, and so they need a BLAS that respects
+the rounding mode in every thread. By default OpenBLAS does not synchronise the floating-point
+control and status register across its threads; the documentation of INTLAB,
+[INTLAB for GNU Octave](https://www.tuhh.de/ti3/rump/intlab/Octave/INTLAB_for_GNU_Octave.shtml),
+gives two remedies, OpenBLAS compiled with `CONSISTENT_FPCSR=1` or one computation thread. On
+x86_64 the package loads an OpenBLAS built with that option (`OpenBLASConsistentFPCSR_jll`) and,
+when it is loaded, checks one 1024 × 1024 product under `RoundUp` and `RoundDown` on all BLAS
+threads; where the check fails, and on other architectures, where the option does not exist, it
+sets the number of BLAS threads to one. The checks are documented on the
+[NumericalTest](api/numericaltest.md) page.
 
 ## Sylvester equations
 
@@ -31,14 +90,12 @@ unknown block `Y₂`.
 type.  The midpoint matrix stores the approximation we would normally
 compute in floating-point arithmetic, whereas the radius matrix captures
 all sources of uncertainty (input radii, floating-point error, subnormal
-padding, …).  Each method documented below updates both components so the
-result remains a rigorous enclosure.
+padding, …).  Every operation updates both components, so that the result
+contains the result of the operation on every matrix of the input balls.
 
-### Constructors and accessors
-
-The constructors delegate to the underlying [`BallArray`](@ref) to perform
-shape and type validation.  Working through them in order provides a tour
-of how the storage is organised:
+The constructors delegate to the underlying [`BallArray`](@ref), which checks
+that the two arrays have the same axes and that the centres are of the
+radius type or of its complex counterpart.
 
 ### Arithmetic
 
@@ -46,7 +103,6 @@ Binary operations follow a common pattern: operate on the midpoint data as
 if the values were exact, then grow the radius using outward rounding.
 The comments inside `src/types/matrix.jl` walk through the steps in more
 detail.
-
 
 ```@repl
 using BallArithmetic
@@ -65,11 +121,9 @@ parts of `F*G` with downward and upward rounding and returns the result as a
 eigenvalue and singular value enclosures described in Ref.
 [Oishi2001](@cite).
 
-Internally we also expose the auxiliary kernels from Ref.
-[Miyajima2010](@cite).  The helpers `_ccrprod`, `_cr`, `_iprod`, and `_ciprod`
-implement Algorithms 4–7 and propagate rectangular or ball bounds through
-matrix products.  They are available for advanced workflows that need direct
-access to the underlying interval data.
+The kernels of Ref. [Miyajima2010](@cite) built on it, which pass between
+rectangular and midpoint-radius bounds of a product, are listed under
+[The rounding-mode controlled complex products](@ref).
 
 ```@example oishi
 using BallArithmetic
@@ -80,17 +134,3 @@ setprecision(BigFloat, 128) do
     (mid(B), rad(B))
 end
 ```
-
-
-
-
-
-
-
-
-
-
-
-
-
-
