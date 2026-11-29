@@ -2,7 +2,7 @@
 # on tightness:
 #
 #   full      one verified economy SVD per sample, `svdbox(G₁₁ − zI)`, which is what
-#             `_evaluate_sample` in RigorousPseudospectra.jl's src/dense/CertifScripts.jl does.
+#             `_evaluate_sample` in CertifiedPseudospectra.jl's src/dense/CertifScripts.jl does.
 #             O(k³) per z.
 #
 #   verifyeig one transform up front, then O(k) per sample. `verifyeigall` returns an enclosure

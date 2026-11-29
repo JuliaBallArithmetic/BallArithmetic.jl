@@ -1,4 +1,4 @@
-# The norm bounds through |C| + R (moved from RigorousPseudospectra): each bounds the norm of
+# The norm bounds through |C| + R (moved from CertifiedPseudospectra): each bounds the norm of
 # matrices sampled from the ball, and none is larger than the norm of C plus the norm of R.
 using LinearAlgebra, Random
 

@@ -4,7 +4,7 @@ using Random
 using Test
 
 # The enclosure of the projector against `run_certification` moved with the pseudospectra code
-# to RigorousPseudospectra.jl (test/dense/test_from_eigenvalues.jl).
+# to CertifiedPseudospectra.jl (test/dense/test_from_eigenvalues.jl).
 @testset "Spectral projector and coefficient: enclosure of the projector of A" begin
     @testset "a real matrix with complex eigenvalues is refused in real form" begin
         A = BallMatrix([0.0 -1.0 0.0; 1.0 0.0 0.0; 0.0 0.0 3.0])

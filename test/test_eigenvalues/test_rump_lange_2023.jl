@@ -116,7 +116,7 @@ end
         @test all(length(v) == 1 for v in r.clusters)
         @test 1e-6 < maximum(rad(r.similarity)) < 1e-1
         # with the threshold it is one cluster with a narrow invariant subspace (its block
-        # resolvent floor, the distance to the spectrum, is tested in RigorousPseudospectra.jl)
+        # resolvent floor, the distance to the spectrum, is tested in CertifiedPseudospectra.jl)
         k = verifyeigall(HermitianBallMatrix(A); kappa = 1e-8)
         @test sort(length.(k.clusters)) == [1, 1, 1, 1, 2]
         @test maximum(rad(k.similarity)) < 1e-12

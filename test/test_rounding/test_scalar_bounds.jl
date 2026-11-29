@@ -1,4 +1,4 @@
-# The scalar bounds built on the directed operations (moved from RigorousPseudospectra), checked
+# The scalar bounds built on the directed operations (moved from CertifiedPseudospectra), checked
 # against BigFloat references.
 using LinearAlgebra, Random
 

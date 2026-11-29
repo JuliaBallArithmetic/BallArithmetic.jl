@@ -239,13 +239,13 @@ export triangular_eigenvectors
 export sylvester_miyajima_enclosure, triangular_sylvester_miyajima_enclosure
 export verified_sylvester_enclosure, schur_sylvester_midpoint
 
-# The Sylvester oracle and the bounds on triangular inverses that RigorousPseudospectra's
+# The Sylvester oracle and the bounds on triangular inverses that CertifiedPseudospectra's
 # resolvent bound of a block triangular matrix uses
 export solve_sylvester_oracle
 export triangular_inverse_inf_norm_bound, triangular_inverse_one_norm_bound,
        triangular_inverse_two_norm_bound
 export psi_squared, similarity_condition_number
-# Exported for RigorousPseudospectra, which uses them from outside the package
+# Exported for CertifiedPseudospectra, which uses them from outside the package
 export _float_up, _float_down, _conversion_error, _abs_lo, _triangular_inverse_bounds,
        _two_norm_from_one_inf, backward_substitution, forward_substitution, DenseBallMatrix
 
