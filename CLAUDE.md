@@ -62,4 +62,4 @@ Loaded automatically when the trigger package is present: `IntervalArithmeticExt
 - Many high-level routines return a dedicated `*Result` struct (e.g. `RigorousEigenvaluesResult`, `RigorousSVDResult`) rather than a bare tuple — check the struct's fields.
 - Keep helper functions **type-parametric** (`BallMatrix{T,NT}`) so BigFloat inputs work; several bugs have come from Float64-only assumptions.
 - `MultiFloats` is pinned to `2` and support is experimental — don't bump it aggressively.
-- Minimum Julia is `1.10`.
+- Minimum Julia is `1.12`.
