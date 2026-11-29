@@ -153,7 +153,7 @@ function _interval_splitting_iteration(A::BallMatrix{T}, b::BallVector{T}, x0, C
             divisible[i] || continue
             y = intersect_ball(_jacobi_component(A, b, gauss_seidel ? x : old, i), old[i])
             if y === nothing
-                return IterativeResult(BallVector(mid.(old), rad.(old)), false, iter, width,
+                return IterativeResult(BallVector(old), false, iter, width,
                     rate, true)
             end
             x[i] = y
@@ -163,10 +163,10 @@ function _interval_splitting_iteration(A::BallMatrix{T}, b::BallVector{T}, x0, C
         width = new_width
         if all(abs(inf(old[i]) - inf(x[i])) < tol && abs(sup(old[i]) - sup(x[i])) < tol
                for i in 1:n)
-            return IterativeResult(BallVector(mid.(x), rad.(x)), true, iter, width, rate, false)
+            return IterativeResult(BallVector(x), true, iter, width, rate, false)
         end
     end
-    return IterativeResult(BallVector(mid.(x), rad.(x)), false, max_iterations, width, rate,
+    return IterativeResult(BallVector(x), false, max_iterations, width, rate,
         false)
 end
 

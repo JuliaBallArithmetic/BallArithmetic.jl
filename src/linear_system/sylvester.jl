@@ -320,7 +320,7 @@ function _sylvester_triangular_direct_ball(A::Union{AbstractMatrix, BallMatrix},
         end
         L_ball = BallMatrix(shift_c, shift_r)
 
-        sol = forward_substitution(L_ball, BallVector(mid.(rhs), rad.(rhs)))
+        sol = forward_substitution(L_ball, BallVector(rhs))
         for i in 1:m
             X_mid[i, j] = mid(sol[i])
             X_rad[i, j] = rad(sol[i])
