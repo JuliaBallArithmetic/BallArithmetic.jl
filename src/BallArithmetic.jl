@@ -254,6 +254,9 @@ export CouplingEstimator, CouplingNone, CouplingARSolve, CouplingOffDirect
 export ResolventBoundConfig, config_v1, config_v2, config_v3, config_v2p5
 export ParametricResolventResult, parametric_resolvent_bound, SVDWarmStart
 export estimate_2norm, find_optimal_split, compare_all_configs
+# Exported for RigorousPseudospectra, which uses them from outside the package
+export _float_up, _float_down, _conversion_error, _abs_lo, _triangular_inverse_bounds,
+       _two_norm_from_one_inf, backward_substitution, forward_substitution, DenseBallMatrix
 
 # One name for the flag that says a result is proved, and the 0.3.0 spellings of it
 include("certified.jl")
