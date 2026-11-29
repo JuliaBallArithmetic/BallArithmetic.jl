@@ -20,6 +20,8 @@ include("numerical_test/multithread.jl")
 using LinearAlgebra
 using GenericLinearAlgebra
 using GenericSchur
+# a Sylvester solver in the matrices' own precision, for `solve_sylvester_oracle`
+using MatrixEquations: sylvc
 
 # By default OpenBLAS does not synchronise the floating-point control and status register across
 # its threads, so a product under `setrounding` may be rounded to nearest in some of them. The
