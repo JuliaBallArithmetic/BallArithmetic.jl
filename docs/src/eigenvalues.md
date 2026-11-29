@@ -1,84 +1,78 @@
-# Eigenvalues, Sylvester Equations, and Projectors
+# Eigenvalues and Projectors
 
-This page documents verified eigenvalue computation, Sylvester equation solvers, and spectral projectors.
+This page documents verified eigenvalue computation and spectral projectors; the Sylvester
+equations are on the [Linear Systems](linearsystems.md) page.
 
-## Overview
+The routines give two kinds of statement about the eigenvalues of every matrix of a ball. The
+first is a union of balls that contains all of them, with no claim on how many lie in each ball;
+the second is a family of sets, each with a certified number of eigenvalues counted with
+multiplicity, together with enclosures of bases of the invariant subspaces. The interested reader
+may refer to the treatment in
+[Eigenvalues in Arb](https://fredrikj.net/blog/2018/12/eigenvalues-in-arb/) for a deeper
+discussion on the topic.
 
-We implement several algorithms to compute rigorous enclosures of eigenvalues, following
-Ref. [Miyajima2010](@cite). The interested reader may refer to the treatment in
-[Eigenvalues in Arb](https://fredrikj.net/blog/2018/12/eigenvalues-in-arb/) for a deeper discussion on the topic.
+## Standard eigenvalue problems
 
-## Standard Eigenvalue Problems
+[`rigorous_eigenvalues`](@ref) returns balls centred at the computed eigenvalues, with one common
+radius, whose union contains every eigenvalue of every matrix of the ball, by Theorem 1 of
+[Miyajima2010](@cite) with `B = I`; a single ball need not contain an eigenvalue. The result is a
+[`RigorousEigenvaluesResult`](@ref).
 
-### Main Functions
+[`verifyeigall`](@ref) returns discs holding all the eigenvalues, with the number each holds, and
+enclosures of bases of the invariant subspaces, after [Rump2022a](@cite); its
+[`VerifyEigAllResult`](@ref) says, cluster by cluster, which of them are certified. The argument
+is a `BallMatrix`; a plain matrix is not accepted, and is passed as `BallMatrix(M)`. For a
+[`HermitianBallMatrix`](@ref), or a point matrix wrapped as `Hermitian(M)`, the method of
+[RumpLange2023](@cite) is used. `verifyeigall(A, B)`, with `A` and `B` ball matrices, treats the
+pencil `Ax = λBx` after [Miyajima2014a](@cite).
 
-- [`rigorous_eigenvalues`](@ref) - General eigenvalue verification
-- [`verifyeigall`](@ref) - discs holding all the eigenvalues, with the number each holds, and
-  enclosures of bases of the invariant subspaces, after [Rump2022a](@cite). The argument is a
-  `BallMatrix`; a plain matrix is not accepted, and is passed as `BallMatrix(M)`. For a
-  [`HermitianBallMatrix`](@ref), or a point matrix wrapped as `Hermitian(M)`, the method of
-  [RumpLange2023](@cite) is used. `verifyeigall(A, B)`, with `A` and `B` ball matrices, treats
-  the pencil `Ax = λBx` after [Miyajima2014a](@cite).
-- [`verifysvdall`](@ref) - all singular values and singular subspaces of a `BallMatrix`, after
-  [RumpLange2023](@cite); see the [SVD](svd.md) page
+### Block diagonalisations
 
-### Result Types
+[`schur_gershgorin_enclosure`](@ref) encloses the spectrum by inflated Gershgorin discs in a
+unitary basis of the midpoint matrix, grouped into clusters, and returns a
+[`SchurGershgorinResult`](@ref). The basis is permuted, not transformed, so the remainder is the
+off-block part of `Z*AZ`; [`miyajima2014a_schurnewton`](@ref) computes a basis that decouples the
+blocks, and its discs are re-clustered so that each cluster holds exactly its number of
+eigenvalues.
 
-- [`RigorousEigenvaluesResult`](@ref) - Result from rigorous eigenvalue computation
-- [`VerifyEigAllResult`](@ref) - result of `verifyeigall`
-- [`VerifySvdAllResult`](@ref) - result of `verifysvdall`
-
-## Generalized Eigenvalue Problems
+## Generalized eigenvalue problems
 
 For the generalized eigenvalue problem ``Ax = \lambda Bx``:
 
-- [`verify_generalized_eigenpairs`](@ref) - Verify all eigenpairs
-- [`rigorous_generalized_eigenvalues`](@ref) - Full rigorous computation
-- [`compute_beta_bound`](@ref) - Compute β bound for B matrix
+- [`rigorous_generalized_eigenvalues`](@ref) returns balls whose union contains every eigenvalue of
+  every pair of matrices of the balls, by Theorem 1 of [Miyajima2010](@cite), with no claim on how
+  many lie in each; result [`RigorousGeneralizedEigenvaluesResult`](@ref).
+- [`verify_generalized_eigenpairs`](@ref) bounds the errors of all the approximate eigenpairs when
+  `A` is symmetric and `B` symmetric positive definite, by Algorithm 1 of Miyajima, Ogita, Rump
+  and Oishi (2010); the symmetry is stated by the types of the arguments, and the positive
+  definiteness of `B` is proved. Result [`GEVResult`](@ref).
+- [`compute_beta_bound`](@ref) bounds `√‖B⁻¹‖₂` for every matrix of the ball `B`.
 
-### Result Types
-
-- [`GEVResult`](@ref) - Generalized eigenvalue result
-- [`RigorousGeneralizedEigenvaluesResult`](@ref) - Full result with bounds
-
-## Sylvester Equations
-
-Fast verified computation for solutions of Sylvester equations ``AX + XB = C``,
-following Ref. [Miyajima2013](@cite).
-
-- [`sylvester_miyajima_enclosure`](@ref) - General Sylvester solver
-- [`triangular_sylvester_miyajima_enclosure`](@ref) - Triangular variant
-
-## Spectral Projectors
+## Spectral projectors
 
 The spectral projector of a matrix for a group of eigenvalues, from an approximate Schur pair
-and a bound of the resolvent on a contour around the group.
+and a bound of the resolvent on a contour around the group:
+[`compute_spectral_projector_schur`](@ref), and [`compute_spectral_projector_hermitian`](@ref) for a
+Hermitian matrix, with the eigenvectors of the midpoint as the Schur pair. Result
+[`SchurSpectralProjectorResult`](@ref).
 
-- [`compute_spectral_projector_schur`](@ref) - Schur-based projector
-- [`compute_spectral_projector_hermitian`](@ref) - Hermitian case
+## The Schur form
 
-### Result Types
+An approximate Schur pair is computed and refined in floating point; what is proved about it is
+the size of its defects `‖Q*Q − I‖₂` and `‖AQ − QT‖₂`, bounded in ball arithmetic.
 
-- [`SchurSpectralProjectorResult`](@ref) - Schur-based result
-
-## Block Schur Decomposition
-
-Rigorous block Schur decomposition for eigenvalue clustering.
-
-- [`rigorous_block_schur`](@ref) - Block Schur decomposition
-- [`extract_cluster_block`](@ref) - Extract diagonal block for cluster
-- [`refine_schur_decomposition`](@ref) - Newton-based iterative refinement
-- [`rigorous_schur_bigfloat`](@ref) - BigFloat precision variant
-- [`certify_schur_decomposition`](@ref) - The refined pair as ball matrices of radius zero (not an enclosure)
-
-### Auxiliary Functions
-
-- [`newton_schulz_orthogonalize!`](@ref) - Newton-Schulz orthogonalization
-
-### Result Types
-
-- [`RigorousBlockSchurResult`](@ref) - Block Schur result
-- [`SchurRefinementResult`](@ref) - Refinement result
+- [`refine_schur_decomposition`](@ref) refines a Float64 Schur pair to BigFloat by the iteration of
+  [BujanovicEtAl2023](@cite), and [`rigorous_schur_bigfloat`](@ref) runs that refinement on the
+  midpoint of a ball matrix; [`certify_schur_decomposition`](@ref) returns the refined pair as ball
+  matrices of radius zero, which are not enclosures. The fields of the
+  [`SchurRefinementResult`](@ref) are floating-point diagnostics.
+- [`ordschur_ball`](@ref) reorders a Schur pair in floating point and bounds the defects of the
+  reordered pair.
+- [`rigorous_block_schur`](@ref) returns a block form `T` of `A` in the basis of a verified block
+  diagonalisation, with the residuals that bound its distance from a similarity
+  ([`RigorousBlockSchurResult`](@ref)); [`extract_cluster_block`](@ref) reads one block.
+- [`newton_schulz_orthogonalize!`](@ref) orthogonalises a matrix by the Newton-Schulz iteration,
+  in floating point.
 
 ## Limitations of Mixed-Precision Schur Refinement
 
