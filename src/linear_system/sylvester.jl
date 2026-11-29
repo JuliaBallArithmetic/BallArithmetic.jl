@@ -435,8 +435,8 @@ bound comes with it, and none is needed.
 A pair `T₁₁`, `T₂₂` with a common eigenvalue throws `SingularException` on either path, or
 `LAPACKException` from LAPACK.
 
-What `X` is used for is the similarity `S(X) = [I X; 0 I]` of
-[`sylvester_resolvent_precompute`](@ref), and the identity `S(X)⁻¹TS(X) = [T₁₁ R; 0 T₂₂]` with
+What `X` is used for is the similarity `S(X) = [I X; 0 I]` of `sylvester_resolvent_precompute`
+in RigorousPseudospectra.jl, and the identity `S(X)⁻¹TS(X) = [T₁₁ R; 0 T₂₂]` with
 `R = T₁₂ + T₁₁X − XT₂₂` holds for every `X`; the residual `R` is then enclosed in ball arithmetic
 for the `X` actually used. An inaccurate `X` leaves a larger `‖R‖₂` and a larger `κ₂(S(X))`, and
 so a weaker bound, and nothing else: the oracle affects how tight the result is and not whether
