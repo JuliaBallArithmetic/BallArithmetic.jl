@@ -114,8 +114,10 @@ summands at order `γ_k`, and at `k = 5000` in `Float64` that is `1.1e-12` again
 `1.2e-28`.
 
 The midpoint is accumulated in rounding to nearest, which is the hypothesis of Proposition 5.5 of
-[OgitaEtAl2005](@cite): `two_product` uses one FMA and `two_sum` is Knuth's six additions, and neither is
-error-free under a directed rounding. The routine sets `RoundNearest` for the accumulation
+[OgitaEtAl2005](@cite): `two_product` uses one FMA and `two_sum` is Knuth's six additions, and
+under a directed rounding the error of a floating-point addition need not be a floating-point
+number (the example of Section 2 of [BoldoEtAl2017a](@cite)), so `two_sum` is not error-free
+there; Theorem 4.1 of the same paper bounds what it returns. The routine sets `RoundNearest` for the accumulation
 whatever the caller's mode, and each task that computes a column checks that it runs in that mode
 and throws otherwise, since on Julia 1.13 the rounding mode of a worker thread is that thread's
 own. Only the radius is accumulated under `RoundUp`.
