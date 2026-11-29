@@ -13,11 +13,19 @@ Ref. [Miyajima2010](@cite). The interested reader may refer to the treatment in
 ### Main Functions
 
 - [`rigorous_eigenvalues`](@ref) - General eigenvalue verification
-- [`verifysvdall`](@ref) - all singular values and singular subspaces (Rump and Lange 2023); for a Hermitian matrix, `verifyeigall(HermitianBallMatrix(A))`
+- [`verifyeigall`](@ref) - discs holding all the eigenvalues, with the number each holds, and
+  enclosures of bases of the invariant subspaces, after [Rump2022a](@cite). The argument is a
+  `BallMatrix`; a plain matrix is not accepted, and is passed as `BallMatrix(M)`. For a
+  [`HermitianBallMatrix`](@ref), or a point matrix wrapped as `Hermitian(M)`, the method of
+  [RumpLange2023](@cite) is used. `verifyeigall(A, B)`, with `A` and `B` ball matrices, treats
+  the pencil `Ax = λBx` after [Miyajima2014a](@cite).
+- [`verifysvdall`](@ref) - all singular values and singular subspaces of a `BallMatrix`, after
+  [RumpLange2023](@cite); see the [SVD](svd.md) page
 
 ### Result Types
 
 - [`RigorousEigenvaluesResult`](@ref) - Result from rigorous eigenvalue computation
+- [`VerifyEigAllResult`](@ref) - result of `verifyeigall`
 - [`VerifySvdAllResult`](@ref) - result of `verifysvdall`
 
 ## Generalized Eigenvalue Problems

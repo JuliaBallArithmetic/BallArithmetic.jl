@@ -48,18 +48,19 @@ Matrix multiplication has several variants (`MMul3/4/5`, Oishi–Rump complex pr
 - `linear_system/` — Krawczyk, HBR, Gaussian elimination, shaving, inflation, Sylvester, preconditioning, overdetermined/least-squares, H-matrix solver
 - `matrix_classifiers/` & `matrix_properties/` — M-matrix test, regularity, determinant enclosures
 - `numerical_test/` — the startup rounding self-test
+- `fft/`: `ball_fft`, the radix-2 transform of Brisebarre, Muller and Picot with its a priori radius
+- `certified.jl`: `iscertified` and the deprecated 0.3.0 names of the `certified` flag
 
 `test/` mirrors `src/` directory-for-directory; `test/runtests.jl` is the index of every test file.
 
 ### Extensions (`ext/`, weakdeps in `Project.toml`)
 
-Loaded automatically when the trigger package is present: `IntervalArithmeticExt` (Interval↔Ball), `ArbNumericsExt`, `FFTExt` (rigorous FFT), `DoubleFloatsExt`, `MultiFloatsExt`, `GenericLinearAlgebraExt` (native-BigFloat verified decompositions — the `verified_*_gla` functions are *stubbed* in `src/BallArithmetic.jl` and implemented here), plus experimental `CUDAExt` / `CuTileExt` GPU paths.
+Loaded automatically when the trigger package is present: `IntervalArithmeticExt` (Interval↔Ball), `ArbNumericsExt` (Arb matrices to `BallMatrix`), `FFTExt` (FFTW's `fft` name for `ball_fft`, and the `:brisebarreetal2023fftw` method, whose radius is not proved for FFTW), `LinearProgrammingExt` (JuMP + HiGHS: the linear programme of `interval_shaving`), `GenericLinearAlgebraExt` (`svd_bigfloat`, the native BigFloat SVD; `svd_bigfloat` is declared without methods in `src/decompositions/svd/svd.jl`), plus experimental `CUDAExt` / `CuTileExt` GPU paths. There is no extension for DoubleFloats or MultiFloats: neither is a dependency, and the tests load them to pass `Double64` or a `MultiFloat` as an `oracle` type.
 
-`GenericLinearAlgebra` and `GenericSchur` are regular `[deps]`, always loaded — no extension gate needed (used for BigFloat eigen/Schur where LAPACK is Float64-only).
+`GenericLinearAlgebra` and `GenericSchur` are regular `[deps]`, always loaded (used for BigFloat eigen/Schur where LAPACK is Float64-only); since `GenericLinearAlgebra` is a regular dependency, `GenericLinearAlgebraExt` is always loaded as well. `MatrixEquations` is a regular dependency too: its `sylvc` is the BigFloat Sylvester oracle.
 
 ## Conventions and gotchas
 
 - Many high-level routines return a dedicated `*Result` struct (e.g. `RigorousEigenvaluesResult`, `RigorousSVDResult`) rather than a bare tuple — check the struct's fields.
 - Keep helper functions **type-parametric** (`BallMatrix{T,NT}`) so BigFloat inputs work; several bugs have come from Float64-only assumptions.
-- `MultiFloats` is pinned to `2` and support is experimental — don't bump it aggressively.
 - Minimum Julia is `1.12`.

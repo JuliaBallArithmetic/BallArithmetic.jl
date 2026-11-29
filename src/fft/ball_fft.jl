@@ -324,13 +324,15 @@ end
 """
     BallFFTPlan{T}
 
-A size and the table of roots of unity it needs, so that many transforms of that size share one
-table.  The table of order `N` holds the roots of every smaller power of two as well, which is
-why a plan made for `N` transforms any size dividing it.
+A size, the table of roots of unity it needs and the rounding constant `b_n` of the transform
+at that size.  A plan is made for one length `N` and transforms vectors of that length only:
+`ball_fft(v, plan)` raises an `ArgumentError` when `length(v) != N`.
 
-Build one with [`plan_ball_fft`](@ref) and pass it to [`ball_fft`](@ref).  Keeping it is what
-makes a large size affordable twice: at `N = 2²⁸` the table is `2²⁷` complex numbers, 2.1 GB
-for `Float64`, and some seconds of `BigFloat` evaluation to build.  Dropping the plan frees it.
+Build one with [`plan_ball_fft`](@ref) and pass it to [`ball_fft`](@ref).  The table itself is
+computed at the first use of a size and kept by the package for the rest of the session, whether
+or not a plan holds it (for `Float64` and `Float32` the tables up to `N = 2¹⁶` are computed when
+the package is precompiled); at `N = 2²⁸` it is `2²⁷` complex numbers, about 2.1 GB for
+`Float64`, and dropping the plan does not free it.
 """
 struct BallFFTPlan{T <: AbstractFloat}
     n::Int                        # log2 of the size the plan was made for
@@ -348,9 +350,9 @@ end
 """
     plan_ball_fft(N; T = Float64, method = :brisebarreetal2023)
 
-The [`BallFFTPlan`](@ref) for transforms of length `N`, a power of two: it computes the table
-of roots once, which is the cost a repeated transform should not pay twice.  `T` is the float
-type of the midpoints.
+The [`BallFFTPlan`](@ref) for transforms of length `N`, a power of two: the table of roots of
+unity of that size, computed at the first use of the size and kept, and the rounding constant of
+the transform.  `T` is the float type of the midpoints.
 """
 function plan_ball_fft(N::Integer; T::Type{<:AbstractFloat} = Float64,
                        method::Symbol = :brisebarreetal2023)

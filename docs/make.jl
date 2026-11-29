@@ -30,6 +30,7 @@ makedocs(;
         "SVD" => "svd.md",
         "Eigenvalues" => "eigenvalues.md",
         "Linear Systems" => "linearsystems.md",
+        "Discrete Fourier Transform" => "fft.md",
         "API" => [
             "Overview" => "API.md",
             "Core Types" => "api/core.md",
@@ -41,6 +42,7 @@ makedocs(;
             "Algorithm Steps" => "api/internals.md",
             "NumericalTest" => "api/numericaltest.md"
         ],
+        "Changes in 0.4.0" => "changes.md",
         "References" => "references.md"
     ])
 

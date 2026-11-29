@@ -46,6 +46,16 @@ The two macros rewrite a whole expression into these operations.
 @down
 ```
 
+### Conversion to a float with directed rounding
+
+These two are exported, despite the leading underscore, so that RigorousPseudospectra.jl can call
+them from outside the package.
+
+```@docs
+_float_up
+_float_down
+```
+
 ## The extended-precision directed operations
 
 `RoundingEmulator` supplies the directed operations for `Float32` and `Float64`; the methods
