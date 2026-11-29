@@ -494,3 +494,24 @@ function dist_down(a::Number, b::Number)
     y = max(sub_down(imag(a), imag(b)), sub_down(imag(b), imag(a)), zero(T))
     return abs_down(complex(x, y))
 end
+
+"""
+    _float_up(RT, x)
+
+A float of type `RT` not below `x`: `RT(x)`, rounded to nearest, and its `nextfloat` when the
+exact comparison `RT(x) < x` holds.
+"""
+function _float_up(::Type{RT}, x::Real) where {RT <: AbstractFloat}
+    y = RT(x)
+    return y < x ? nextfloat(y) : y
+end
+"""
+    _float_down(RT, x)
+
+A float of type `RT` not above `x`: `RT(x)`, rounded to nearest, and its `prevfloat` when the
+exact comparison `RT(x) > x` holds.
+"""
+function _float_down(::Type{RT}, x::Real) where {RT <: AbstractFloat}
+    y = RT(x)
+    return y > x ? prevfloat(y) : y
+end

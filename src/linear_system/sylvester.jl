@@ -407,3 +407,32 @@ function verified_sylvester_enclosure(A, B, C; X̃ = nothing,
     X̃ === nothing && (X̃ = schur_sylvester_midpoint(A, B, C; prefer_complex_schur))
     return sylvester_miyajima_enclosure(A, B, C, X̃)
 end
+
+"""
+    solve_sylvester_oracle(T11::AbstractMatrix, T12::AbstractMatrix, T22::AbstractMatrix)
+
+An approximate solution `X` of the Sylvester equation `T₁₁X − XT₂₂ = −T₁₂`, in floating point: no
+bound comes with it, and none is needed. It is computed by LAPACK, through
+`LinearAlgebra.sylvester`, in `Float64`; for other element types the data are rounded to
+`Float64` and the solution converted back, so for a `BigFloat` matrix the solution is no more
+accurate than a `Float64` one.
+
+What `X` is used for is the similarity `S(X) = [I X; 0 I]` of
+[`sylvester_resolvent_precompute`](@ref), and the identity `S(X)⁻¹TS(X) = [T₁₁ R; 0 T₂₂]` with
+`R = T₁₂ + T₁₁X − XT₂₂` holds for every `X`; the residual `R` is then enclosed in ball arithmetic
+for the `X` actually used. An inaccurate `X` leaves a larger `‖R‖₂` and a larger `κ₂(S(X))`, and
+so a weaker bound, and nothing else. A caller with a better `X` passes it as the `X_oracle` of
+the precomputation instead.
+"""
+function solve_sylvester_oracle(T11::AbstractMatrix{CT}, T12::AbstractMatrix{CT},
+        T22::AbstractMatrix{CT}) where {CT <: Complex}
+    # sylvester(A, B, C) solves AX + XB + C = 0, so this is T11*X − X*T22 = −T12
+    real(CT) === Float64 && return sylvester(T11, -T22, T12)
+    return CT.(sylvester(ComplexF64.(T11), -ComplexF64.(T22), ComplexF64.(T12)))
+end
+
+function solve_sylvester_oracle(T11::AbstractMatrix{T}, T12::AbstractMatrix{T},
+        T22::AbstractMatrix{T}) where {T <: Real}
+    T === Float64 && return sylvester(T11, -T22, T12)
+    return T.(sylvester(Float64.(T11), -Float64.(T22), Float64.(T12)))
+end
