@@ -18,9 +18,10 @@
 #
 # Two further properties, both from `error_free_transformations.jl`:
 #
-#   * nothing here changes the rounding mode for the midpoint. `two_product` needs one FMA and
-#     `two_sum` is Knuth's six additions, all in round-to-nearest. Only the radius, which is a
-#     bound and not a value, is accumulated with `RoundUp`. That matters because the directed
+#   * the midpoint is accumulated in round-to-nearest, which the routine sets for it and checks in
+#     every task (Proposition 5.5 below assumes it). `two_product` needs one FMA and `two_sum` is
+#     Knuth's six additions. Only the radius, which is a bound and not a value, is accumulated with
+#     `RoundUp`. That matters because the directed
 #     rounding route depends on the BLAS honouring `setrounding`, which threaded and GPU
 #     implementations need not do, and which is why `OpenBLASConsistentFPCSR_jll` is a dependency.
 #   * the interval part of the radius is unchanged and is the same as MMul4's: for X in A and Y in B,
@@ -112,8 +113,12 @@ The `γ_N²` is the point: `MMul3`, `MMul4` and `MMul5` all charge the accumulat
 summands at order `γ_k`, and at `k = 5000` in `Float64` that is `1.1e-12` against this routine's
 `1.2e-28`.
 
-The midpoint never changes the rounding mode; `two_product` uses one FMA and `two_sum` is Knuth's
-six additions, both in round-to-nearest. Only the radius is accumulated under `RoundUp`.
+The midpoint is accumulated in rounding to nearest, which is the hypothesis of Proposition 5.5 of
+[OgitaEtAl2005](@cite): `two_product` uses one FMA and `two_sum` is Knuth's six additions, and neither is
+error-free under a directed rounding. The routine sets `RoundNearest` for the accumulation
+whatever the caller's mode, and each task that computes a column checks that it runs in that mode
+and throws otherwise, since on Julia 1.13 the rounding mode of a worker thread is that thread's
+own. Only the radius is accumulated under `RoundUp`.
 
 **Cost.** `O(mnk)` scalar operations with no BLAS, threaded over the output columns. Measured on 16
 threads against the ball `*` on complex matrices with radius zero, it is *faster* below about
@@ -134,8 +139,16 @@ function mmul_ogita_rump_oishi_2005(A::BallMatrix{T, S}, B::BallMatrix{T, S}) wh
     k == k2 ||
         throw(DimensionMismatch("mmul_ogita_rump_oishi_2005: size(A, 2) = $k but size(B, 1) = $k2"))
 
+    # Proposition 5.5 of Ogita, Rump and Oishi holds when every operation of the accumulation
+    # rounds to nearest. The mode is set here rather than assumed: a caller inside
+    # `setrounding(T, RoundUp)` would otherwise run the accumulation under RoundUp, on its own
+    # thread, and, since Julia made the rounding mode task-local and inherited by spawned tasks
+    # (https://github.com/JuliaLang/julia/pull/63848), on the worker threads too; under RoundUp 1648 of 6050 entries of
+    # random 11×11 products fell outside the returned ball (`-t 1,0`, Julia 1.13.3).
     mC = Matrix{S}(undef, m, n)
-    _accurate_midpoint!(mC, mA, mB)
+    setrounding(T, RoundNearest) do
+        _accurate_midpoint!(mC, mA, mB)
+    end
 
     # the accuracy term needs an upper bound on sum_i |a_i| |b_i|, one GEMM on the moduli
     absA, absB = _modulus_up(mA), _modulus_up(mB)
@@ -150,11 +163,25 @@ function mmul_ogita_rump_oishi_2005(A::BallMatrix{T, S}, B::BallMatrix{T, S}) wh
     return BallMatrix(mC, rC)
 end
 
+# The accumulation of `_accurate_midpoint!` is proved for rounding to nearest only. Each column is
+# computed by a task that may run on another thread, whose rounding mode is that thread's own on
+# Julia 1.13 and the spawning task's where https://github.com/JuliaLang/julia/pull/63848 is in
+# (1.15-DEV); each task checks it.
+function _check_round_to_nearest(::Type{T}) where {T}
+    rounding(T) == RoundNearest ||
+        throw(ErrorException(string("mmul_ogita_rump_oishi_2005: the midpoint is accumulated ",
+            "with error-free transformations, whose bound, Proposition 5.5 of Ogita, Rump and ",
+            "Oishi (2005), holds in rounding to nearest only, and this task runs under ",
+            rounding(T), " for ", T)))
+    return nothing
+end
+
 # real midpoint: one compensated dot product per entry
 function _accurate_midpoint!(mC::Matrix{S}, mA::AbstractMatrix{S},
         mB::AbstractMatrix{S}) where {S <: AbstractFloat}
     m, n = size(mC)
     Base.Threads.@threads for j in 1:n
+        _check_round_to_nearest(S)
         for i in 1:m
             @inbounds mC[i, j] = compensated_terms(((mA, mB, one(S)),), i, j)
         end
@@ -174,6 +201,7 @@ function _accurate_midpoint!(mC::Matrix{S}, mA::AbstractMatrix{S},
     im_pairs = ((Ar, Bi, one(T)), (Ai, Br, one(T)))
     m, n = size(mC)
     Base.Threads.@threads for j in 1:n
+        _check_round_to_nearest(T)
         for i in 1:m
             @inbounds mC[i, j] = complex(compensated_terms(re_pairs, i, j),
                 compensated_terms(im_pairs, i, j))
