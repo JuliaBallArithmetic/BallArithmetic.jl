@@ -381,10 +381,14 @@ end
 
 # mig of the ball difference d_i − d_j: the least |z| over the two enclosures, which is zero when
 # they overlap. Rump's guess at the Jordan structure is the connected components of the graph on
-# which that is below 1e-14 ‖A‖_inf.
+# which that is below 1e-14 ‖A‖_inf. The paper works in binary64, where 1e-14 is about 45 units in
+# the last place; in another precision the threshold is scaled by eps(T)/eps(Float64), so that it
+# stays at that many units of T (a deviation for T ≠ Float64: with 1e-14 at 1024 bits, the 17
+# eigenvalues below 1e-14 of a 50 by 50 compression of the GKW operator formed one cluster of
+# radius 7.1e-15). For Float64 the factor is 1 and the threshold is the paper's.
 function _rump2022a_clusters(d_mid::Vector{CT}, d_rad::Vector{T}, normA::T) where {T, CT}
     n = length(d_mid)
-    tol = mul_up(T(1e-14), normA)
+    tol = mul_up(mul_up(T(1e-14), T(eps(T) / eps(Float64))), normA)
     parent = collect(1:n)
     find(x) = (parent[x] == x ? x : (parent[x] = find(parent[x])))
     for i in 1:n, j in (i + 1):n
@@ -998,7 +1002,7 @@ visible in the name rather than buried in a docstring:
 
 | `method` | routine | what it is |
 |---|---|---|
-| `:rump2022a` | [`_rump2022a`](@ref) | Theorem 2.2 of Rump (2022) with the paper's transformation, a verified linear solve |
+| `:rump2022a` | [`_rump2022a`](@ref) | Theorem 2.2 of Rump (2022) with the paper's transformation, a verified linear solve; the clustering threshold of step 2 is the paper's `1e-14·‖A‖` in Float64 and is scaled by `eps(T)/eps(Float64)` in another precision |
 | `:rump2022aneumann` | [`_rump2022aneumann`](@ref) | the same theorem with the transformation bounded through an explicit inverse and a uniform Neumann term |
 | `:rump2022adiscclusters` | [`_rump2022a_discclusters`](@ref) | Theorem 2.2 with the diagonal clustered at `√eps·‖A‖` rather than the `1e-14·‖A‖` of the paper's step 2, so that a multiple eigenvalue is grouped; a deviation, named for it |
 | `:rump2022aschur` | [`_rump2022a_schur`](@ref) | Theorem 2.2 in the frame of a Schur decomposition in place of the eigenvector matrix of the paper's step 1, without the recursion of step 6; a deviation, named for it |

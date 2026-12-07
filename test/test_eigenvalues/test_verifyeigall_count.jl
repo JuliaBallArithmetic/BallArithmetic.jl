@@ -61,3 +61,24 @@ end
     # (no containment check against eigvals(A): for a defective block the floating-point
     # eigenvalues are themselves off by about u^(1/6) of its scale, so they are no reference)
 end
+
+# In BigFloat the clustering threshold of step 2 is scaled to the precision: eigenvalues 10^-(2k)
+# below 1e-14 stay singletons at 256 bits, and the count outside a circle of radius 1e-21 is that of
+# the diagonal. With the binary64 threshold 1e-14‖A‖ the last eight formed one cluster.
+@testset "verifyeigall: clustering threshold in BigFloat" begin
+    setprecision(BigFloat, 256) do
+        rng = MersenneTwister(9)
+        λ = big(10.0) .^ -(0:2:28)
+        n = length(λ)
+        V = big.(randn(rng, n, n))
+        A = V * Diagonal(λ) / V
+        r = verifyeigall(BallMatrix(A))
+        @test r.spectrum_covered
+        @test length(r.clusters) == n
+        cnt, ok = eigencount_outside(r, big(1e-21))
+        @test ok && cnt == count(>(big(1e-21)), λ)
+        # Float64 keeps the paper's threshold: the same spectrum clusters below 1e-14
+        r64 = verifyeigall(BallMatrix(Float64.(A)))
+        @test length(r64.clusters) < n
+    end
+end
