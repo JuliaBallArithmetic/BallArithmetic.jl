@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "BallArithmetic.jl"
+abstract: "Certified numerical linear algebra in midpoint-radius (ball) arithmetic for Julia."
+type: software
+version: "0.4.1"
+license: MIT
+repository-code: "https://github.com/JuliaBallArithmetic/BallArithmetic.jl"
+authors:
+  - family-names: Ferranti
+    given-names: Luca
+  - family-names: Nisoli
+    given-names: Isaia
+    orcid: "https://orcid.org/0000-0003-2474-594X"
+    affiliation: "Universidade Federal do Rio de Janeiro"
