@@ -232,3 +232,17 @@ Contributions are welcome! Please open issues for bugs or feature requests on th
 ## License
 
 This package is licensed under the MIT License.
+
+## How to cite
+
+If you use BallArithmetic.jl, please cite it (`CITATION.cff` has the same information). The routines that implement a published algorithm name it in their docstrings; please cite that paper too.
+
+```bibtex
+@software{BallArithmetic.jl,
+  author  = {Ferranti, Luca and Nisoli, Isaia},
+  title   = {{BallArithmetic.jl}},
+  url     = {https://github.com/JuliaBallArithmetic/BallArithmetic.jl},
+  version = {0.4.1},
+  year    = {2026}
+}
+```
