@@ -392,7 +392,11 @@ end
 # docstring of `_miyajima2014_thm10_weyl`. Whatever produced `σ` must index it as the singular
 # values in decreasing order.
 function _weyl_widening(σ::AbstractVector{<:Ball}, R::AbstractMatrix{T}) where {T}
-    delta = upper_bound_L2_opnorm(BallMatrix(Matrix(R)))
+    # a BigFloat radius is bounded in BigFloat: the Float64 route of `upper_bound_L2_opnorm`
+    # carries the relative margin e = 1e-6 of Rump (2011) and the Float64 rounding, both larger
+    # than the widening an adaptive-precision enclosure is asked to resolve
+    delta = T === BigFloat ? upper_bound_L2_opnorm(BallMatrix(Matrix(R)); float64 = false) :
+            upper_bound_L2_opnorm(BallMatrix(Matrix(R)))
     return [_ball_from_bounds(sub_down(sub_down(mid(s), rad(s)), delta),
                 add_up(add_up(mid(s), rad(s)), delta), T) for s in σ]
 end
