@@ -273,8 +273,10 @@ end
         @test r.tolerance_achieved && r.precision_levels == point.precision_levels
         @test r.radii_history[end] <= 1e-25
         sv = r.rigorous_result.singular_values
-        # ‖R‖₂ = 5ε for this R; the radii of A cost that and no less than the spread they cause
-        @test all(rad(b) <= 5ε * (1 + 1e-6) + 1e-20 for b in sv)
+        # ‖R‖₂ = 5ε for this R; the radii of A cost that and no less than the spread they cause.
+        # The factor 1 + 1e-14 is the Float64 rounding of the BigFloat norm bound, which
+        # `upper_bound_L2_opnorm` computes on a Float64 ball containing the BigFloat one
+        @test all(rad(b) <= 5ε * (1 + 1e-6) * (1 + 1e-14) + 1e-20 for b in sv)
         # matrices of the ball
         for _ in 1:20
             E = R .* (S <: Complex ? cis.(2π .* rand(rng, 5, 5)) : rand(rng, (-1, 1), 5, 5))

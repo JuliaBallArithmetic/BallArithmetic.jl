@@ -33,3 +33,35 @@ using Random
     @test definiteness_bound_L2_opnorm(BallMatrix(zeros(4, 4))) == 0
     @test definiteness_bound_L2_opnorm(BallMatrix(zeros(4, 4), fill(1.0, 4, 4))) >= 4
 end
+
+@testset "upper_bound_L2_opnorm on BigFloat balls: Rump (2011) in Float64" begin
+    setprecision(BigFloat, 256) do
+        rng = MersenneTwister(64)
+        for T in (Float64, ComplexF64), n in (40, 120)
+            A = randn(rng, T, n, n)
+            # midpoints that Float64 does not represent, and a radius
+            Ab = BallMatrix(big.(A) .+ big(1) / 3 * big(1e-20), fill(big(1e-30), n, n))
+            o = big(opnorm(A))
+            b = upper_bound_L2_opnorm(Ab)
+            @test b isa BigFloat
+            @test o * (1 - 1e-12) <= b <= o * (1 + 1e-3)
+            native = upper_bound_L2_opnorm(Ab; float64 = false)
+            @test native >= o * (1 - 1e-12)
+            @test b < native                                     # the Rump (2011) bound
+            # a tolerance below what the conversion costs sends the call to BigFloat
+            @test upper_bound_L2_opnorm(Ab; float64_rtol = 1e-30) == native
+            # every member below the bound
+            for _ in 1:3
+                X = mid(Ab) .+ big(1e-30) .* (2 .* rand(rng, n, n) .- 1)
+                @test big(opnorm(Complex{Float64}.(X))) * (1 - 1e-12) <= b
+            end
+        end
+        # entries outside the Float64 range: the power-of-two scaling
+        A = randn(rng, 30, 30)
+        for f in (big(10)^400, big(10)^-400)
+            b = upper_bound_L2_opnorm(BallMatrix(big.(A) .* f))
+            @test big(opnorm(A)) * f * (1 - 1e-12) <= b <= big(opnorm(A)) * f * (1 + 1e-3)
+        end
+        @test upper_bound_L2_opnorm(BallMatrix(zeros(BigFloat, 3, 3))) == 0
+    end
+end

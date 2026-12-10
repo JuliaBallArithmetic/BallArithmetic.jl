@@ -165,6 +165,8 @@ upper_bound_frobenius(A::BallMatrix) = upper_bound_norm(A, 2)
 
 """
     upper_bound_L2_opnorm(A::BallMatrix; svd = false, definite = false)
+    upper_bound_L2_opnorm(A::BallMatrix{BigFloat}; svd = false, float64 = true,
+        float64_rtol = 1e-10)
 
 Rigorous upper bound on the spectral norm of every matrix in the ball `A`: the least of the
 Collatz bound, the interpolation bound `√(‖·‖₁‖·‖∞)`, the Frobenius bound and, when `svd = true`,
@@ -172,9 +174,43 @@ the upper end of the largest singular value enclosed by [`svdbox`](@ref) (an O(n
 see [`svd_bound_L2_opnorm`](@ref)), and when `definite = true` the bound of
 [`definiteness_bound_L2_opnorm`](@ref) (Rump 2011, (3.18) and (3.19); O(n³), Float32 and
 Float64 only). The first three are computed on [`upper_abs`](@ref)`(A)`.
+
+# BigFloat balls: Rump's bound in Float64
+
+For a `BigFloat` ball, when `float64 = true`, the ball is scaled by the power of two `2^(-s)`
+that brings its largest magnitude into `[1/2, 1)`, which is exact in `BigFloat`, and converted
+entry by entry to a `Float64` ball containing it (the conversion `convert(Ball{Float64, …},
+::Ball)` rounds the radius upward and adds a bound on the rounding of the midpoint). On that ball
+[`definiteness_bound_L2_opnorm`](@ref) is computed, the method of (3.18) and (3.19) of Rump
+(2011); it bounds every matrix of the converted ball, hence of `A`, and `2^s` times it, formed
+exactly in `BigFloat`, is returned when
+
+  - it is finite, and
+  - `ρ ≤ float64_rtol · b`, where `b` is that bound and `ρ` an upward-rounded Frobenius norm of
+    the radius added by the conversion, `rad(converted) − rad(scaled A)` entrywise with the
+    second term rounded downward; `ρ` bounds in the spectral norm what the conversion added
+    to the data.
+
+Otherwise the bounds of the first paragraph are computed on `A` in BigFloat, with `svd`. The
+scaling keeps entries out of overflow; an entry below the subnormal range after it costs a radius
+of `2⁻¹⁰⁷³`, against a largest entry of at least `1/2`.
 """
 function upper_bound_L2_opnorm(A::BallMatrix{T}; svd::Bool = false,
         definite::Bool = false) where {T}
+    return _upper_bound_L2_opnorm_native(A, svd, definite)
+end
+
+function upper_bound_L2_opnorm(A::BallMatrix{BigFloat}; svd::Bool = false,
+        float64::Bool = true, float64_rtol::Real = 1e-10)
+    isempty(A.c) && return zero(BigFloat)
+    if float64
+        b = _float64_upper_bound_L2_opnorm(A, float64_rtol)
+        b === nothing || return b
+    end
+    return _upper_bound_L2_opnorm_native(A, svd, false)
+end
+
+function _upper_bound_L2_opnorm_native(A::BallMatrix{T}, svd::Bool, definite::Bool) where {T}
     isempty(A.c) && return zero(real(T))
     norm1 = upper_bound_L1_opnorm(A)
     norminf = upper_bound_L_inf_opnorm(A)
@@ -189,6 +225,34 @@ function upper_bound_L2_opnorm(A::BallMatrix{T}; svd::Bool = false,
         isfinite(s) && (v = min(v, s))
     end
     return v::real(T)
+end
+
+# Rump's bound in Float64 for a BigFloat ball, described at `upper_bound_L2_opnorm`; `nothing`
+# when the bound is not accepted. ldexp of a BigFloat is exact (its exponent range is not reached here).
+function _float64_upper_bound_L2_opnorm(A::BallMatrix{BigFloat}, rtol::Real)
+    Am, Ar = mid(A), rad(A)
+    mx = maximum(upper_abs(A))
+    isfinite(mx) || return nothing
+    iszero(mx) && return zero(BigFloat)
+    s = exponent(mx) + 1                      # mx ∈ [2^(s−1), 2^s)
+    CT = eltype(Am) <: Complex ? ComplexF64 : Float64
+    m = Matrix{CT}(undef, size(Am))
+    r = Matrix{Float64}(undef, size(Am))
+    ρ2 = 0.0
+    for idx in eachindex(Am)
+        c = Am[idx]
+        cs = c isa Complex ? complex(ldexp(real(c), -s), ldexp(imag(c), -s)) : ldexp(c, -s)
+        rs = ldexp(Ar[idx], -s)
+        b = convert(Ball{Float64, CT}, Ball(cs, rs))
+        m[idx], r[idx] = mid(b), rad(b)
+        added = sub_up(r[idx], Float64(rs, RoundDown))
+        ρ2 = add_up(ρ2, mul_up(added, added))
+    end
+    b64 = definiteness_bound_L2_opnorm(BallMatrix(m, r))
+    ρ = sqrt_up(ρ2)
+    (isfinite(b64) && isfinite(ρ) && ρ <= mul_down(Float64(rtol, RoundDown), b64)) ||
+        return nothing
+    return ldexp(BigFloat(b64), s)
 end
 
 """
