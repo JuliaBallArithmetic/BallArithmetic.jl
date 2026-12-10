@@ -437,11 +437,21 @@ function _rump2022a_split(X::BallMatrix{T}, clusters) where {T}
     return XD, XO
 end
 
-# Epsilon-inflation, the first of the three standard techniques.
-function _rump2022a_inflate(Y::BallMatrix{T}; factor = T(0.1), eta = T(1e-300)) where {T}
-    r = add_up.(mul_up.(rad(Y), add_up(one(T), factor)), eta)
-    return BallMatrix(mid(Y), r)
-end
+# Epsilon-inflation. The paper says only "compute an epsilon-inflation X of Y" (step 6) and cites
+# Rump (1980) for the technique (lines 52-58). The form here is the one of Rump's own INTLAB
+# `verifyeig` (version 5.5, the method of Rump (2001), the paper's [21], on which Theorem 2.1 rests):
+#
+#     Eps = 0.1*mag(Y)*hull(-1,1) + midrad(0,realmin)      once, from the first Y
+#     X   = Y + Eps                                       at every iteration
+#
+# so the widening is fixed, a tenth of the magnitude |mid| + rad of the INITIAL Y plus the smallest
+# normal number, and not proportional to the current radius. `_rump2022a_inflation_width` returns
+# the radius of Eps, rounded up; `_rump2022a_inflate` adds it to Y.
+_rump2022a_inflation_width(Y0::BallMatrix{T}, factor) where {T} =
+    add_up.(mul_up.(add_up.(abs_up.(mid(Y0)), rad(Y0)), T(factor)), floatmin(T))
+
+_rump2022a_inflate(Y::BallMatrix{T}, epsr::AbstractMatrix{T}) where {T} =
+    BallMatrix(mid(Y), add_up.(rad(Y), epsr))
 
 # Z V_i ⊆ int(X V_i), column by column: (2.10). This is `in0` restricted to the columns of the
 # cluster, so it uses the package's interior-containment predicate rather than repeating it.
@@ -568,9 +578,10 @@ function _rump2022a_thm2_2_pass(A::BallMatrix{T}, clusters, D::Vector{CT}, maxit
     blocks = Vector{BallMatrix{T, CT}}(undef, m)
     covered = false
     iters = 0
+    epsr = _rump2022a_inflation_width(Y, inflate)
     for it in 1:maxiter
         iters = it
-        X = _rump2022a_inflate(Y; factor = T(inflate))
+        X = _rump2022a_inflate(Y, epsr)
         XD, XO = _rump2022a_split(X, clusters)
         Z = _rump2022a_eq2_3(RRm, RRr, XO * XD - E - E * XO)
         ok = [_rump2022a_eq2_10(Z, X, c) for c in clusters]
@@ -894,7 +905,20 @@ function _rump2022a_thm2_2_core(B::BallMatrix{T, NT}, transform,
     blocksB = BallMatrix{T, CT}[]
     for i in eachindex(clusters)
         if certified[i] && isassigned(subspaces, i)
-            push!(subsB, S * subspaces[i])
+            # Yhat_i = V_i + U_i U_i' Z_i, so S Yhat_i = S[:, mu_i] + S (Yhat_i - V_i): the first term
+            # is a column of S, taken as it stands, and only the correction, of the size of Z, is
+            # multiplied. Forming S * Yhat_i instead charges the rounding of the product to the
+            # columns of S themselves, a radius of about n u |S|, which on randn matrices was 1.2e-14
+            # in relative terms at n = 100 and 5.2e-14 at n = 500 against 4.4e-16 this way.
+            # INTLAB's `verifyeig` forms its eigenvector as `xs + Y` with `Y(v,:) = 0` for the same
+            # reason. The two are the same set of matrices up to rounding: both contain S Yhat_i.
+            c = clusters[i]
+            corr = copy(mid(subspaces[i]))
+            for (t, j) in enumerate(c)
+                corr[j, t] = zero(CT)
+            end
+            Sc = BallMatrix(mid(S)[:, c], rad(S)[:, c])
+            push!(subsB, Sc + S * BallMatrix(corr, rad(subspaces[i])))
             push!(blocksB, blocks[i])
         else
             push!(subsB, BallMatrix(zeros(CT, n, length(clusters[i])),
@@ -982,6 +1006,10 @@ columns are transformed again by the eigenvectors of their diagonal block and Th
 applied to the result. The paper describes this step in one sentence and gives no code; the
 implementation is the algorithm's own first step applied to those columns. `maxlevels = 0`
 switches it off.
+
+`inflate` is the factor of the epsilon-inflation of step 6, in the form of Rump's INTLAB
+`verifyeig`: every iterate is widened by `inflate` times the magnitude `|mid| + rad` of the first
+iterate, plus the smallest normal number. `maxiter` bounds the iterations of each pass.
 
 This function selects an algorithm and, where it leaves the spectrum uncovered, runs the one
 named by `fallback`: the result of `method` is returned when its `spectrum_covered` is true;

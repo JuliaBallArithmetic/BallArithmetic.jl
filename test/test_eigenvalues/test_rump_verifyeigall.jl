@@ -591,3 +591,39 @@ end
         @test isempty(orthonormal_invariant_basis(J, rj))
     end
 end
+
+@testset "verifyeigall: eigenvectors of B against a 512-bit reference, and their width" begin
+    # The subspace of a singleton cluster mu_i = {j} is S Yhat_i with Yhat_i[j] = 1, so the vector it
+    # encloses is the eigenvector y of B normalised by (S^{-1} y)_j = 1. With one level, S = W.
+    # Rump (2022a) reports a median relative error of 1.2e-15 for these at n = 100 (Table 2); the
+    # product S * Yhat formed whole gave 1.2e-14 here, S[:, j] + S (Yhat - e_j) gives below 1e-15.
+    n = 40
+    B = randn(MersenneTwister(20221207), n, n)
+    r = verifyeigall(BallMatrix(B); method = :rump2022a)
+    @test all(r.certified)
+    @test all(iszero, rad(r.similarity))
+    W = mid(r.similarity)
+    relerr = Float64[]
+    setprecision(BigFloat, 512) do
+        Bb, Wb = Complex{BigFloat}.(B), Complex{BigFloat}.(W)
+        lams = eigvals(Bb)
+        for (i, c) in enumerate(r.clusters)
+            length(c) == 1 || continue
+            j = c[1]
+            λ = lams[argmin(abs.(lams .- r.centers[i]))]
+            M = (Bb - λ * I) * Wb
+            others = setdiff(1:n, j)
+            x = qr(M[:, others]) \ (-M[:, j])
+            z = zeros(Complex{BigFloat}, n)
+            z[j] = 1
+            z[others] = x
+            y = Wb * z
+            Y = r.subspaces[i]
+            @test all(abs.(y .- Complex{BigFloat}.(mid(Y)[:, 1])) .<= BigFloat.(rad(Y)[:, 1]))
+            for (m, ρ) in zip(mid(Y), rad(Y))
+                abs(m) > ρ && push!(relerr, 2ρ / (abs(m) - ρ))
+            end
+        end
+    end
+    @test sort(relerr)[cld(length(relerr), 2)] < 1e-15
+end
