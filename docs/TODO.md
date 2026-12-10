@@ -1391,3 +1391,31 @@ the bound. The frames that exist: the eigenvector matrix (`:rump2022a`), the Sch
     Norm Bounds, Linear Systems (with the Sylvester equations), Matrix Decompositions,
     Eigenvalues, SVD, FFT, BigFloat and Other Precisions; the API pages in the same order. Text
     moved, not rewritten. Still to do: read each page for what it certifies before how.
+
+60. **Spectral projectors from `verifyeigall` by a second run on the transpose, 2026-12-10**
+    (Isaia: "we can get a candidate for the eigenprojectors by taking W^{-1} and then repeat the
+    enclosure process with the transpose", and "since it is a block decomposition, we need to
+    solve as a linear combination of the vectors in the block basis"). Rump (2022a) encloses
+    eigenvalues and right invariant subspaces only; the paper has no left eigenvectors and no
+    projectors, so this goes beyond it. Not implemented. The construction, as discussed:
+    - The left problem needs no new transformation: `(W⁻¹BW)ᵀ = Wᵀ Bᵀ W⁻ᵀ`, so the transpose of
+      `r.transformed` encloses `Bᵀ` in the basis of the rows of `W⁻¹` (with the accumulated
+      similarity `S = r.similarity` after the recursion of step 6). The transpose, not the
+      adjoint, so that `yᵀB = λyᵀ` matches the rows of `W⁻¹` over the complex numbers. The second
+      run is `_rump2022a_thm2_2_pass` on `transpose(r.transformed)` with the same `D` and
+      clusters, at `O(n²)` plus the epsilon-inflation iterations.
+    - In transformed coordinates the right basis of cluster `i` is `Y'_i = V_i + U_iU_iᵀZ_i` and
+      the left one `L'_i = V_i + U_iU_iᵀZ^L_i`. `L'_i` is a basis of the left subspace but not the
+      one dual to `Y'_i`: the dual basis is the linear combination `L̃_i = L'_i C_i` with the
+      `k × k` coefficients solving `(Y'_iᵀL'_i) C_i = I_k`, one verified solve per cluster, where
+      `Y'_iᵀL'_i = I_k + (Z^L_i)ᵀU_iU_iᵀZ_i`. Then `L̃_iᵀY'_i = I_k`, `P'_i = Y'_i L̃_iᵀ` and
+      `P_i = S P'_i S⁻¹`.
+    - A check at no cost: from `AY = YM̂` and `L̃ᵀA = N L̃ᵀ`, `N = L̃ᵀAY = L̃ᵀYM̂ = M̂`, so the
+      enclosure of `L̃_iᵀ A Y'_i` must contain the block `M̂_i` of Theorem 2.2.
+    - To settle before implementing: that the right and the left block of cluster `i` belong to
+      the same eigenvalues (Theorem 2.2's distinctness condition `ϱ(Z) < 1` in both runs, and
+      disjoint discs); an inference not yet checked is that with disjoint discs the certified
+      invertibility of `Y'_iᵀL'_i` already proves it. And `S⁻¹`: `transform` proves `W`
+      nonsingular but does not enclose `W⁻¹`, so mapping `P'_i` back needs a verified solve with
+      the identity, `O(n³)` once, or `P_i` kept factored with a solve of `Sx = v` per
+      application.
