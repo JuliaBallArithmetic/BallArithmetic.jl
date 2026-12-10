@@ -1,4 +1,4 @@
-export collatz_upper_bound_L2_opnorm,
+export collatz_upper_bound_L2_opnorm, definiteness_bound_L2_opnorm,
        upper_bound_L1_opnorm, upper_bound_L_inf_opnorm, upper_bound_L2_opnorm,
        svd_bound_L2_opnorm, upper_bound_frobenius, upper_abs
 
@@ -164,14 +164,17 @@ end
 upper_bound_frobenius(A::BallMatrix) = upper_bound_norm(A, 2)
 
 """
-    upper_bound_L2_opnorm(A::BallMatrix; svd = false)
+    upper_bound_L2_opnorm(A::BallMatrix; svd = false, definite = false)
 
 Rigorous upper bound on the spectral norm of every matrix in the ball `A`: the least of the
 Collatz bound, the interpolation bound `√(‖·‖₁‖·‖∞)`, the Frobenius bound and, when `svd = true`,
 the upper end of the largest singular value enclosed by [`svdbox`](@ref) (an O(n³) factorisation,
-see [`svd_bound_L2_opnorm`](@ref)). The first three are computed on [`upper_abs`](@ref)`(A)`.
+see [`svd_bound_L2_opnorm`](@ref)), and when `definite = true` the bound of
+[`definiteness_bound_L2_opnorm`](@ref) (Rump 2011, (3.18) and (3.19); O(n³), Float32 and
+Float64 only). The first three are computed on [`upper_abs`](@ref)`(A)`.
 """
-function upper_bound_L2_opnorm(A::BallMatrix{T}; svd::Bool = false) where {T}
+function upper_bound_L2_opnorm(A::BallMatrix{T}; svd::Bool = false,
+        definite::Bool = false) where {T}
     isempty(A.c) && return zero(real(T))
     norm1 = upper_bound_L1_opnorm(A)
     norminf = upper_bound_L_inf_opnorm(A)
@@ -181,7 +184,118 @@ function upper_bound_L2_opnorm(A::BallMatrix{T}; svd::Bool = false) where {T}
         s = svd_bound_L2_opnorm(A)
         isfinite(s) && (v = min(v, s))
     end
+    if definite
+        s = definiteness_bound_L2_opnorm(A)
+        isfinite(s) && (v = min(v, s))
+    end
     return v::real(T)
+end
+
+"""
+    definiteness_bound_L2_opnorm(A::BallMatrix; e = 1e-6, attempts = 5, iterations = 100)
+
+A rigorous upper bound of `‖X‖₂` over every matrix `X` of the ball `A`, by the fourth method of
+Section 3 of Rump (2011): the norm of the midpoint is bounded through a proof of positive
+definiteness, and the norm of the radius is added. `Inf` when no attempt succeeds. Float32 and
+Float64 data, real or complex, square or rectangular.
+
+# The method
+
+For the midpoint `M`, an approximation `α̃ ≈ ‖M‖₂` is computed by `iterations` steps of power
+iteration on `MᴴM` from `x⁽⁰⁾ = M·(1, …, 1)ᵀ` (for a rectangular `M`, from `Mᴴ M (1, …, 1)ᵀ`),
+as the square root of the Rayleigh quotient, and `α := (1 + e)α̃`, rounded upward. Then, by (3.18) and (3.19) of the paper,
+
+    α²I − MᴴM ⪰ 0                         ⇒   ‖M‖₂ ≤ α,
+    Mᴴ = M:   αI − M ⪰ 0 and αI + M ⪰ 0   ⇒   ‖M‖₂ ≤ α.
+
+For Hermitian `M`, `αI ∓ M` are formed with the diagonal rounded downward, so that each computed
+matrix is `αI ∓ M − D` with `D ≥ 0` diagonal, as in the paper. Otherwise `MᴴM` is enclosed in
+ball arithmetic and `α²I − MᴴM` is a ball matrix, replaced by its Hermitian part (which still
+contains `α²I − MᴴM`, a Hermitian matrix). Positive definiteness is proved by
+[`is_positive_definite`](@ref), Algorithm 1 of Rump (2006), the routine `isspd` that the paper
+uses. When the proof fails, `iterations` more steps of power iteration are taken, `e` is
+multiplied by ten when they change `α̃` by less than `e α̃`, and the test is repeated, up to
+`attempts` times; the paper: "If the initial approximation is too weak and e too small, α has
+to be increased and tested again". The approximation is a free choice and does not enter the
+proof.
+
+For the ball, `|X − M| ≤ R` entrywise gives `‖X‖₂ ≤ ‖M‖₂ + ‖R‖₂` (2.2) and (3.21) of the paper,
+and `‖R‖₂` is bounded by [`collatz_upper_bound_L2_opnorm`](@ref), the bound (3.3) the paper
+uses there.
+
+The relative accuracy of the bound is set by `e`, about `10⁻⁶` by default as in the paper, and is
+not improved by the factorisation; the cost is the `n³/3` of the Cholesky decomposition for
+Hermitian `M` (twice) and the enclosure of `MᴴM` otherwise.
+
+# Reference
+
+S. M. Rump, *Verified bounds for singular values, in particular for the spectral norm of a matrix
+and its inverse*, BIT Numer. Math. **51** (2011) 367-384, doi 10.1007/s10543-010-0294-0,
+Section 3, (3.18)-(3.21). S. M. Rump, *Verification of positive definiteness*, BIT Numer. Math.
+**46** (2006) 433-452, doi 10.1007/s10543-006-0056-1, Algorithm 1.
+"""
+function definiteness_bound_L2_opnorm(A::BallMatrix{T}; e::Real = 1e-6, attempts::Integer = 5,
+        iterations::Integer = 100) where {T <: Union{Float32, Float64}}
+    M, R = mid(A), rad(A)
+    rR = iszero(R) ? zero(T) : collatz_upper_bound_L2_opnorm(BallMatrix(R))
+    isfinite(rR) || return T(Inf)
+    iszero(M) && return rR
+    m, n = size(M)
+
+    # the approximation α̃: power iteration on MᴴM, the Rayleigh quotient of the iterate
+    x = m == n ? M * ones(T, n) : M' * (M * ones(T, n))
+    iszero(x) && (x = M' * (M * ones(T, n)))
+    iszero(x) && (x = ones(eltype(M), n))
+    function power!(x, steps)
+        α̃ = zero(T)
+        for _ in 1:steps
+            x = x / norm(x)
+            z = M' * (M * x)
+            α̃ = sqrt(max(real(dot(x, z)), zero(T)))
+            x = z
+        end
+        return α̃, x
+    end
+    α̃, x = power!(x, iterations)
+
+    hermitian = m == n && M == M'
+    ee = T(e)
+    for _ in 1:attempts
+        (isfinite(α̃) && α̃ > 0) || return T(Inf)
+        α = mul_up(α̃, add_up(one(T), ee))
+        if hermitian
+            ok = all(s -> is_positive_definite(BallMatrix(_shifted_hermitian(M, α, s))),
+                (-1, 1))
+        else
+            Mb = BallMatrix(M)
+            S = Mb' * Mb
+            Sm, Sr = mid(S), rad(S)
+            Cm, Cr = -Sm, copy(Sr)
+            α2 = Ball(α, zero(T)) * Ball(α, zero(T))
+            for i in 1:n
+                b = α2 - Ball(Sm[i, i], Sr[i, i])
+                Cm[i, i], Cr[i, i] = mid(b), rad(b)
+            end
+            ok = is_positive_definite(_symmetric_part_ball(BallMatrix(Cm, Cr), conj))
+        end
+        ok && return add_up(α, rR)
+        # the approximation was too weak, or e too small: more iterations, and a larger e
+        # when they no longer move α̃
+        new, x = power!(x, iterations)
+        abs(new - α̃) <= new * ee && (ee *= 10)
+        α̃ = max(α̃, new)
+    end
+    return T(Inf)
+end
+
+# αI + sM for Hermitian M and s = ±1: off the diagonal exact, the diagonal rounded downward, so
+# that the result is αI + sM − D with D ≥ 0 diagonal (Rump 2011, Section 3)
+function _shifted_hermitian(M::AbstractMatrix, α::T, s::Integer) where {T}
+    B = s > 0 ? Matrix(M) : -Matrix(M)
+    for i in axes(B, 1)
+        B[i, i] = add_down(α, real(B[i, i]))
+    end
+    return B
 end
 
 """

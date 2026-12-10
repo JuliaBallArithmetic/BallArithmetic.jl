@@ -274,13 +274,19 @@ unexported function named for the paper it implements:
 
 | `method` | routine | what it is |
 |---|---|---|
-| `:rump2010` | [`_rump2010_alg10_7`](@ref) | Algorithm 10.7 of Rump (2010), the algorithm behind INTLAB's `verifylss` |
+| `:rump2010` | [`_rump2010_alg10_7`](@ref) | Algorithm 10.7 of Rump (2010): Krawczyk's iteration with epsilon-inflation, the residual in working precision |
+| `:rump2013b` | [`_rump2013b_lsserrbnd`](@ref) | Algorithm 4.2 (LssErrBnd) of Rump (2013b): residual iteration in twice the working precision, then the H-matrix bound of its Theorem 2.1; keyword `illco` for the second stage of its Section 6 |
 
 # Reference
 
 S. M. Rump, *Verification methods: rigorous results using floating-point arithmetic*,
 Acta Numerica **19** (2010) 287-449, doi 10.1017/S096249291000005X. Algorithm 10.7 and
 Theorem 10.8; Rump attributes the algorithm to Rump (1980).
+
+S. M. Rump, *Accurate solution of dense linear systems, Part II: Algorithms using directed
+rounding*, J. Comput. Appl. Math. **242** (2013) 185-212, doi 10.1016/j.cam.2012.09.024.
+Algorithm 4.2 and Theorem 4.3; the residual iteration is Algorithm 4.13 of Part I, same journal,
+157-184.
 """
 function verifylss(A::BallMatrix{T}, b::BallArray{T, N}; method::Symbol = :rump2010,
         kwargs...) where {T, N}
@@ -292,6 +298,7 @@ function verifylss(A::BallMatrix{T}, b::BallArray{T, N}; method::Symbol = :rump2
     NT = promote_type(eltype(mid(A)), eltype(mid(b)))
     VT = BallArray{T, N, NT, Ball{T, NT}, Array{NT, N}, Array{T, N}}
     method === :rump2010 && return _rump2010_alg10_7(A, b; kwargs...)::VerifyLssResult{T, VT}
+    method === :rump2013b && return _rump2013b_lsserrbnd(A, b; kwargs...)::VerifyLssResult{T, VT}
     throw(ArgumentError("verifylss: unknown method $(repr(method)); " *
-                        "the implemented methods are :rump2010"))
+                        "the implemented methods are :rump2010 and :rump2013b"))
 end

@@ -183,6 +183,7 @@ include("decompositions/polar_iterations.jl")
 include("matrix_classifiers/is_M_matrix.jl")
 
 include("matrix_properties/regularity.jl")
+include("matrix_properties/positive_definiteness.jl")
 export RegularityResult
 export is_regular_sufficient_condition, is_regular_spectral_radius, is_regular_gershgorin,
        is_regular_diagonal_dominance
@@ -228,6 +229,7 @@ export OverdeterminedResult
 export select_subsquares, subsquares_method, multi_jacobi_method, interval_least_squares
 
 include("linear_system/verified_linear_system_hmatrix.jl")
+include("linear_system/rump_2013b_lsserrbnd.jl")
 export VerifiedLinearSystemResult, verified_linear_solve_hmatrix
 
 include("polynomials/poly_range.jl")

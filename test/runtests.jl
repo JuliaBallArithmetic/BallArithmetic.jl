@@ -32,6 +32,7 @@ using Test
 
     # Matrix classifiers
     include("test_matrix_classifiers/test_matrix_classifier.jl")
+    include("test_matrix_properties/test_positive_definiteness.jl")
 
     # Eigenvalues
     include("test_eigenvalues/test_eigen.jl")
@@ -68,12 +69,14 @@ using Test
     include("test_norm_bounds/test_abs_norm_bounds.jl")
     include("test_norm_bounds/test_oishi_2023_schur.jl")
     include("test_norm_bounds/test_rump_oishi_2024.jl")
+    include("test_norm_bounds/test_definiteness_bound.jl")
 
     # Polynomials
     include("test_polynomials/test_poly_range.jl")
 
     # Linear system
     include("test_linear_system/test_inflation.jl")
+    include("test_linear_system/test_rump2013b.jl")
     include("test_linear_system/test_backward_substitution.jl")
     include("test_linear_system/test_verified_hmatrix.jl")
     include("test_linear_system/test_krawczyk.jl")

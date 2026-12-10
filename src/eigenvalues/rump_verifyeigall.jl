@@ -438,10 +438,13 @@ function _rump2022a_split(X::BallMatrix{T}, clusters) where {T}
 end
 
 # Epsilon-inflation. The paper says only "compute an epsilon-inflation X of Y" (step 6) and cites
-# Rump (1980) for the technique (lines 52-58). The form here is the one of Rump's own INTLAB
-# `verifyeig` (version 5.5, the method of Rump (2001), the paper's [21], on which Theorem 2.1 rests):
+# its [19], Rump (1980), for the technique (lines 52-58), and its [21], Rump (2001), for the
+# interval iteration (lines 136-137). The form here is the one published by Rump for the method
+# of [21], in Algorithm 2 of S. M. Rump, *Fast verification algorithms in Matlab*, in Symbolic
+# Algebraic Methods and Verification Methods (2001) 209-226, doi 10.1007/978-3-7091-6280-4_20,
+# Section 7 (the code that became INTLAB's `verifyeig`):
 #
-#     Eps = 0.1*mag(Y)*hull(-1,1) + midrad(0,realmin)      once, from the first Y
+#     Eps = 0.1*abs(Y)*hull(-1,1) + midrad(0,realmin)      once, from the first Y
 #     X   = Y + Eps                                       at every iteration
 #
 # so the widening is fixed, a tenth of the magnitude |mid| + rad of the INITIAL Y plus the smallest
@@ -910,8 +913,9 @@ function _rump2022a_thm2_2_core(B::BallMatrix{T, NT}, transform,
             # multiplied. Forming S * Yhat_i instead charges the rounding of the product to the
             # columns of S themselves, a radius of about n u |S|, which on randn matrices was 1.2e-14
             # in relative terms at n = 100 and 5.2e-14 at n = 500 against 4.4e-16 this way.
-            # INTLAB's `verifyeig` forms its eigenvector as `xs + Y` with `Y(v,:) = 0` for the same
-            # reason. The two are the same set of matrices up to rounding: both contain S Yhat_i.
+            # Algorithm 2 of Rump (2001), *Fast verification algorithms in Matlab* (see the
+            # epsilon-inflation above), forms its basis as `xs + Y` with `Y(v,:) = 0` in the same
+            # way. The two are the same set of matrices up to rounding: both contain S Yhat_i.
             c = clusters[i]
             corr = copy(mid(subspaces[i]))
             for (t, j) in enumerate(c)
@@ -1007,9 +1011,9 @@ applied to the result. The paper describes this step in one sentence and gives n
 implementation is the algorithm's own first step applied to those columns. `maxlevels = 0`
 switches it off.
 
-`inflate` is the factor of the epsilon-inflation of step 6, in the form of Rump's INTLAB
-`verifyeig`: every iterate is widened by `inflate` times the magnitude `|mid| + rad` of the first
-iterate, plus the smallest normal number. `maxiter` bounds the iterations of each pass.
+`inflate` is the factor of the epsilon-inflation of step 6, in the form of Algorithm 2 of Rump,
+*Fast verification algorithms in Matlab* (2001), Section 7: every iterate is widened by `inflate`
+times the magnitude `|mid| + rad` of the first iterate, plus the smallest normal number. `maxiter` bounds the iterations of each pass.
 
 This function selects an algorithm and, where it leaves the spectrum uncovered, runs the one
 named by `fallback`: the result of `method` is returned when its `spectrum_covered` is true;
