@@ -96,6 +96,9 @@ KrawczykResult
 ```@docs
 verifylss
 VerifyLssResult
+BallArithmetic._rump2013b_lsserrbnd
+BallArithmetic._rump2013b_residiter
+BallArithmetic._rump2013b_mvector
 ```
 
 ## Sylvester Equations

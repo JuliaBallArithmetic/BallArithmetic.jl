@@ -16,6 +16,7 @@ upper_bound_L1_opnorm
 upper_bound_L2_opnorm
 upper_bound_L_inf_opnorm
 collatz_upper_bound_L2_opnorm
+definiteness_bound_L2_opnorm
 svd_bound_L2_opnorm
 BallArithmetic.svd_bound_L2_opnorm_inverse
 triangular_inverse_two_norm_bound
@@ -107,6 +108,7 @@ The two matrices read by `BallArithmetic.is_M_matrix` and `BallArithmetic.is_H_m
 ```@docs
 BallArithmetic.off_diagonal_abs
 BallArithmetic.diagonal_abs_lower_bound
+is_positive_definite
 ```
 
 ## The Rounding Mode of the Array Operations
