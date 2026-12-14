@@ -35,6 +35,7 @@ makedocs(;
         "SVD" => "svd.md",
         "Discrete Fourier Transform" => "fft.md",
         "BigFloat and Other Precisions" => "precisions.md",
+        "Two-Limb Ball Matrices" => "twolimb.md",
         "API" => [
             "Overview" => "API.md",
             "Core Types" => "api/core.md",
