@@ -112,7 +112,7 @@ which a BLAS product does not promise.
 
 ## The radius and the fallback
 
-`rC` is `Ectr + f P + f N eta`, `f >= 1/(1 - N u)`, summed with upward bounds, and `Inf` at
+`rC` is `Ectr + f P + f N eta`, `f >= 1/(1 - N u)`, summed with upward bounds (`_product_up_nearest`), and `Inf` at
 the entries reached by a non-finite input. Where a check of steps 2 or 3 fails, the product
 is computed instead as the four point products `A1 B1 + A1 B2 + A2 B1 + A2 B2` by
 `_lange_rump_two_terms` (the paper's Section 8.2, each summand split separately), with the

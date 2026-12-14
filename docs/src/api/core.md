@@ -48,6 +48,8 @@ BallVector
 HermitianBallMatrix
 DenseBallMatrix
 DenseBallVector
+TwoLimbBallMatrix
+twolimb_mul
 BallArithmetic._zero_radius
 BallArithmetic._check_axes
 ```

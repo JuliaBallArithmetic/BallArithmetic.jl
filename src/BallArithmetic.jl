@@ -109,6 +109,8 @@ export isvalid_enclosure, check_enclosure
 include("types/matrix.jl")
 export BallMatrix
 include("types/vector.jl")
+include("types/twolimb.jl")
+export TwoLimbBallMatrix, twolimb_mul
 export BallVector
 
 export oishi_MMul
