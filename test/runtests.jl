@@ -69,6 +69,7 @@ using Test
     include("test_norm_bounds/test_abs_norm_bounds.jl")
     include("test_norm_bounds/test_oishi_2023_schur.jl")
     include("test_norm_bounds/test_rump_oishi_2024.jl")
+    include("test_norm_bounds/test_henrici_1962.jl")
     include("test_norm_bounds/test_definiteness_bound.jl")
 
     # Polynomials

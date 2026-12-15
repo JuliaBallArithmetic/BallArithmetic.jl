@@ -111,6 +111,54 @@ function _two_norm_from_one_inf(a::T, b::T) where {T}
 end
 
 """
+    henrici_inverse_two_norm_bound(U)
+
+An upper bound of the spectral norm `‖U⁻¹‖₂` for an upper triangular matrix `U`, from its
+diagonal and the norm of its strictly upper triangular part only, and `Inf` when a diagonal entry
+may vanish. `U` may be a matrix with exact entries or an upper triangular `BallMatrix` whose balls
+below the diagonal are the point zero, and in the second case the bound holds for every matrix of
+the ball.
+
+Write `U = D + N` with `D` diagonal and `N` strictly upper triangular, and let
+`δ ≤ min_i |u_ii|`, `ν ≥ ‖N‖₂` and `x = ν/δ`. Then `U = D(I + D⁻¹N)`, the matrix `D⁻¹N` is strictly
+upper triangular, hence `(D⁻¹N)^m = 0` for `U` of order `m`, so
+`U⁻¹ = Σ_{j=0}^{m−1} (−D⁻¹N)^j D⁻¹` and
+
+    ‖U⁻¹‖₂ ≤ (1 + x + ⋯ + x^{m−1}) / δ.
+
+This is Theorem 3 of Henrici (1962), whose proof is this series, for the Schur form `U` of itself:
+the theorem is stated with the departure from normality `Δ_σ(U)`, the least `‖N‖₂` over the Schur
+forms of `U`, and `Δ_σ(U) ≤ ‖N‖₂` for the strictly upper triangular part of `U` itself. For `U`
+in a Schur form `A = QUQ*` the bound is one of `‖A⁻¹‖₂` when `Q` is unitary; with `U = T − zI` it
+bounds the resolvent of `A` at `z`. `δ` is the least of the lower bounds of `|u_ii|` used by
+[`triangular_inverse_inf_norm_bound`](@ref), `ν` is [`upper_bound_L2_opnorm`](@ref) of the
+strictly upper triangular part, and the sum is evaluated by Horner's rule with every operation
+rounded up.
+
+# Reference
+P. Henrici, *Bounds for iterates, inverses, spectral variation and fields of values of non-normal
+matrices*, Numer. Math. **4** (1962), 24-40, doi 10.1007/BF01386294 ([Henrici1962](@cite)),
+Theorem 3 (p. 30).
+"""
+function henrici_inverse_two_norm_bound(U::AbstractMatrix)
+    dlo, _ = _triangular_data(U)
+    T = eltype(dlo)
+    m = length(dlo)
+    δ = minimum(dlo)
+    (isfinite(δ) && δ > 0) || return T(Inf)
+    m == 1 && return div_up(one(T), δ)
+    N = U isa BallMatrix ? BallMatrix(triu(mid(U), 1), triu(rad(U), 1)) :
+        BallMatrix(triu(float.(U), 1))
+    x = div_up(T(upper_bound_L2_opnorm(N)), δ)
+    s = one(T)
+    for _ in 2:m
+        s = add_up(one(T), mul_up(x, s))
+    end
+    bound = div_up(s, δ)
+    return isfinite(bound) ? bound : T(Inf)
+end
+
+"""
     psi_squared(μ)
 
 An upper bound of `ψ(μ)² = 1 + μ²/2 + (μ/2)√(μ² + 4)`, rounded up.

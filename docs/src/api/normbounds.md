@@ -20,6 +20,7 @@ definiteness_bound_L2_opnorm
 svd_bound_L2_opnorm
 BallArithmetic.svd_bound_L2_opnorm_inverse
 triangular_inverse_two_norm_bound
+henrici_inverse_two_norm_bound
 rump_oishi_2024_triangular_bound
 BallArithmetic.upper_abs
 ```
