@@ -24,10 +24,10 @@ exact error of that sum.
 ## The product
 
 `A * B` (`twolimb_mul`) is computed by the two-limb GEMM kernel `twolimb_gemm` of
-ExpansionBalls.jl, through the package extension `ExpansionBallsExt`, so it needs
-`using ExpansionBalls`. GEMM kernels live outside this package: BallArithmetic is the certified
+BallKernels.jl, through the package extension `BallKernelsExt`, so it needs
+`using BallKernels`. GEMM kernels live outside this package: BallArithmetic is the certified
 linear algebra built on them. The kernel uses Algorithm 7 of [LangeRump2026](@cite) for the
 centres, with every hypothesis it relies on checked on the computed numbers, and an upper bound
 of a product of non-negative matrices in rounding to nearest for the input radii; the
-statements and their proofs are on the page "Two-limb GEMM kernel" of the ExpansionBalls.jl
+statements and their proofs are on the page "Two-limb GEMM kernel" of the BallKernels.jl
 documentation (`docs/src/twolimb_gemm.md` there).

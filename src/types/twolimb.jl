@@ -1,6 +1,6 @@
 # Two-limb ball matrices: the centre is the unevaluated sum hi + lo of two matrices, the radius
-# one matrix. The product is the two-limb GEMM kernel `twolimb_gemm` of ExpansionBalls.jl, called
-# through the package extension ext/ExpansionBallsExt.jl: GEMM kernels live outside BallArithmetic
+# one matrix. The product is the two-limb GEMM kernel `twolimb_gemm` of BallKernels.jl, called
+# through the package extension ext/BallKernelsExt.jl: GEMM kernels live outside BallArithmetic
 # (Isaia, 2026-12-15). See docs/src/twolimb.md.
 #
 # The methods of Base functions below extend them to the new type; each forwards to a _twolimb_
@@ -135,9 +135,9 @@ end
     A * B
 
 The product: for every `X` in `A` and `Y` in `B`, `XY` lies in the result. It is computed by
-`twolimb_gemm` of ExpansionBalls.jl (Algorithm 7 of [LangeRump2026](@cite) for the centres, in
+`twolimb_gemm` of BallKernels.jl (Algorithm 7 of [LangeRump2026](@cite) for the centres, in
 rounding to nearest only; the statements are on its documentation page "Two-limb GEMM kernel"),
-through the package extension `ExpansionBallsExt`, so it needs `using ExpansionBalls`. `k` is
+through the package extension `BallKernelsExt`, so it needs `using BallKernels`. `k` is
 the number of splitting points of each factor, `nothing` for the kernel's default.
 """
 twolimb_mul(A::TwoLimbBallMatrix, B::TwoLimbBallMatrix; k::Union{Nothing, Integer} = nothing) =
@@ -145,6 +145,6 @@ twolimb_mul(A::TwoLimbBallMatrix, B::TwoLimbBallMatrix; k::Union{Nothing, Intege
 Base.:*(A::TwoLimbBallMatrix{T}, B::TwoLimbBallMatrix{T}) where {T <: Union{Float32, Float64}} =
     twolimb_mul(A, B)
 
-# the method for TwoLimbBallMatrix{Float32 or Float64} is in ext/ExpansionBallsExt.jl
+# the method for TwoLimbBallMatrix{Float32 or Float64} is in ext/BallKernelsExt.jl
 _twolimb_mul(A, B, k) = throw(ArgumentError(
-    "the product of TwoLimbBallMatrix needs the GEMM kernel of ExpansionBalls.jl: `using ExpansionBalls`"))
+    "the product of TwoLimbBallMatrix needs the GEMM kernel of BallKernels.jl: `using BallKernels`"))

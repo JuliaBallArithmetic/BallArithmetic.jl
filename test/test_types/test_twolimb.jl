@@ -1,12 +1,12 @@
 # Two-limb ball matrices (src/types/twolimb.jl). The entrywise operations are tested here; the
-# product calls the GEMM kernel of ExpansionBalls.jl through ext/ExpansionBallsExt.jl, and its
-# enclosure tests are in ExpansionBalls (test/test_twolimb_gemm.jl). Here the product is tested
-# through the extension where ExpansionBalls can be loaded, against the kernel called directly and
+# product calls the GEMM kernel of BallKernels.jl through ext/BallKernelsExt.jl, and its
+# enclosure tests are in BallKernels (test/test_twolimb_gemm.jl). Here the product is tested
+# through the extension where BallKernels can be loaded, against the kernel called directly and
 # against the exact value. Every enclosure is checked in Rational{BigInt}.
 using Test, LinearAlgebra, Random
 using BallArithmetic
 const _HAVE_EB = try
-    @eval using ExpansionBalls
+    @eval using BallKernels
     true
 catch
     false
@@ -41,9 +41,9 @@ _samples(rng, m, p, s) = [(rand(rng, 1:m), rand(rng, 1:p)) for _ in 1:s]
 @testset "two-limb ball matrices" begin
     rng = MersenneTwister(20261214)
 
-    @testset "the product through ExpansionBalls" begin
+    @testset "the product through BallKernels" begin
         if !_HAVE_EB
-            @info "ExpansionBalls not available: the product of TwoLimbBallMatrix is not tested here"
+            @info "BallKernels not available: the product of TwoLimbBallMatrix is not tested here"
             @test_throws ArgumentError TwoLimbBallMatrix(ones(2, 2), zeros(2, 2)) * TwoLimbBallMatrix(ones(2, 2), zeros(2, 2))
         else
             for φ in (0.5, 2.0), rel in (0.0, 2.0^-80), n in (16, 200)
@@ -52,7 +52,7 @@ _samples(rng, m, p, s) = [(rand(rng, 1:m), rand(rng, 1:p)) for _ in 1:s]
                 rA = rel .* abs.(A1); rB = rel .* abs.(B1)
                 A = TwoLimbBallMatrix(A1, A2, rA); B = TwoLimbBallMatrix(B1, B2, rB)
                 C = A * B
-                K = ExpansionBalls.twolimb_gemm(A1, A2, rA, B1, B2, rB)
+                K = BallKernels.twolimb_gemm(A1, A2, rA, B1, B2, rB)
                 @test isequal(C.hi, K[1]) && isequal(C.lo, K[2]) && isequal(C.r, K[3])
                 idx = n <= 16 ? [(i, j) for i in 1:n for j in 1:n] : _samples(rng, n, n, 10)
                 _enclosure_ratio(C, (i, j) -> _exact_entry(A1, A2, B1, B2, i, j), idx)
