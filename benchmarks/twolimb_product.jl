@@ -13,9 +13,9 @@
 # method: the median wall clock of `reps` runs after one warm-up, the k used, and log2 of the
 # median and of the largest radius divided by fl(|A1||B1|).
 #
-# Run with BallArithmetic's test environment (it holds MultiFloats and DoubleFloats) and the
-# ExpansionBalls.jl checkout on the load path:
-#     JULIA_LOAD_PATH="@:<ExpansionBalls.jl>:@stdlib" julia --project=test -t <threads> benchmarks/twolimb_product.jl
+# Run from the package root with BallArithmetic's test environment (it holds MultiFloats and
+# DoubleFloats) and the ExpansionBalls.jl checkout stacked on the load path:
+#     JULIA_LOAD_PATH="@:test:<ExpansionBalls.jl>:@stdlib" julia --project=. -t <threads> benchmarks/twolimb_product.jl
 # Writes ~/ResearchData/BallArithmetic_Data/twolimb_product/data/twolimb_product.<host>.tsv and
 # logs/twolimb_product.<host>.log, the first lines carrying host, threads, BLAS threads and commit.
 
