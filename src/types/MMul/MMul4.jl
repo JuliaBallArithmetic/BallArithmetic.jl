@@ -22,28 +22,6 @@ function _product_up(A::AbstractVecOrMat{T}, B::AbstractVecOrMat{T}) where {T <:
     end
 end
 
-"""
-    _product_up_nearest(A, B)
-
-An entrywise upper bound of `AB` for non-negative floating-point matrices `A` and `B`, from one
-BLAS product in rounding to nearest (no change of rounding mode): `(P + Nη)/(1 − Nu)` with
-`P = fl(AB)`, `N` the inner dimension, evaluated upward with the emulated `mul_up`, `add_up`,
-`div_up`. Statement (docs/src/twolimb.md): for non-negative `x, y` of length `N` with `Nu < 1`
-and any order of evaluation, with or without fused multiply-adds, `xᵀy ≤ (P + Nη)/(1 − Nu)`,
-since every rounding satisfies `fl(z) ≥ (1 − u)z − η/2` for `z ≥ 0`, each product passes
-through at most `N` roundings and there are at most `2N − 1` of them. Requires a matrix product
-that only adds and multiplies (no Strassen-type method). Refuses `Nu ≥ 1/2`.
-"""
-function _product_up_nearest(A::AbstractMatrix{T}, B::AbstractMatrix{T}) where {T <: AbstractFloat}
-    N = size(A, 2)
-    Nu = mul_up(T(N), unit_roundoff(T))
-    Nu < T(1) / 2 || throw(ArgumentError("_product_up_nearest: N u = $Nu ≥ 1/2"))
-    f = div_up(one(T), sub_down(one(T), Nu))
-    Neta = mul_up(T(N), subnormal_min(T))
-    P = A * B
-    return mul_up.(f, add_up.(P, Neta))
-end
-
 # Where the BLAS failed the rounding test at load time, even on one thread
 # (`NumericalTest.BLAS_ROUNDING_OK`), the three functions here do not use the rounding mode: the
 # product is enclosed by `_accurate_product_sum`, the splitting scheme of Lange and Rump with the

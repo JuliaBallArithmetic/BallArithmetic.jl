@@ -1,9 +1,7 @@
 # Two-limb ball matrices: the centre is the unevaluated sum hi + lo of two matrices, the radius
-# one matrix. The product is stated in docs/src/twolimb.md; the routines it uses are
-# `_lange_rump_two_limb` and `_lange_rump_two_terms` in MMul/lange_rump.jl and
-# `_product_up_nearest` in MMul/MMul4.jl.
-#
-# checked: mmul -- MMul3, MMul4, MMul5, mmul_ogita_rump_oishi_2005 and oishi_MMul multiply one-limb BallMatrix{T, T}; none takes a centre given as a sum of two matrices, and MMul4's _product_up changes the rounding mode, which this type does not do.
+# one matrix. The product is the two-limb GEMM kernel `twolimb_gemm` of ExpansionBalls.jl, called
+# through the package extension ext/ExpansionBallsExt.jl: GEMM kernels live outside BallArithmetic
+# (Isaia, 2026-12-15). See docs/src/twolimb.md.
 #
 # The methods of Base functions below extend them to the new type; each forwards to a _twolimb_
 # function that holds the code.
@@ -132,85 +130,21 @@ function _twolimb_scale(x::T, A::TwoLimbBallMatrix{T}) where {T}
     return TwoLimbBallMatrix(hi, lo, r)
 end
 
-# The smallest k with the error estimate of [LangeRump2026] in the display after their line 497,
-# n u (√n/(2q))^k with q = √(2^p) (balanced splitting), at most `target`.
-function _twolimb_default_k(n::Integer, ::Type{T}, target) where {T}
-    p = precision(T)
-    ratio = sqrt(big(n)) / (2 * sqrt(big(2.0)^p))
-    for k in 1:64
-        n * big(2.0)^(-p) * ratio^k <= target && return k
-    end
-    return 64
-end
-
-# The target for the default k: 2^(2−2p), or a quarter of a rank-one estimate of the smallest
-# relative input radius (max over a row of rA by max over that row of |cA|, plus the same for the
-# columns of B) if that is larger. It only chooses k.
-function _twolimb_target(A::TwoLimbBallMatrix{T}, B::TwoLimbBallMatrix{T}) where {T}
-    rel(r, c, dims) = vec(maximum(r; dims)) ./ max.(vec(maximum(abs, c; dims)), floatmin(T))
-    ra = filter(isfinite, rel(A.r, A.hi, 2))
-    rb = filter(isfinite, rel(B.r, B.hi, 1))
-    ρ = Float64(minimum(ra; init = T(Inf))) + Float64(minimum(rb; init = T(Inf)))
-    return max(ldexp(1.0, 2 - 2 * precision(T)), isfinite(ρ) ? ρ / 4 : 0.0)
-end
-
 """
     twolimb_mul(A::TwoLimbBallMatrix, B::TwoLimbBallMatrix; k = nothing) -> TwoLimbBallMatrix
     A * B
 
-The product, as stated on the documentation page "Two-Limb Ball Matrices": the centre product
-`(A.hi + A.lo)(B.hi + B.lo)` and its error by Algorithm 7 of [LangeRump2026](@cite)
-(`_lange_rump_two_limb`), plus `rA(|cB| + rB) + |cA| rB` bounded by one product of non-negative
-matrices of inner size `2n` (`_product_up_nearest`), all added upward, in rounding to nearest
-throughout.
-
-Where a hypothesis of Algorithm 7 fails, the centre product is formed as the four point
-products `A.hi B.hi + A.hi B.lo + A.lo B.hi + A.lo B.lo` by `_lange_rump_two_terms` (the paper's
-Section 8.2); where that declines as well, the centre is `fl(A.hi B.hi)` with radius `Inf`. An
-entry whose row of `A` or column of `B` holds a non-finite value has radius `Inf`.
-
-`k` is the number of splitting points of each factor; by default the smallest `k` whose error
-estimate `n u (√n/(2q))^k` (the paper's display after line 497) is below `max(2^(2−2p), ρ/4)`, `ρ`
-a rank-one estimate of the smallest relative input radius. Any `k` gives an enclosure; `k` only
-decides how tight it is.
+The product: for every `X` in `A` and `Y` in `B`, `XY` lies in the result. It is computed by
+`twolimb_gemm` of ExpansionBalls.jl (Algorithm 7 of [LangeRump2026](@cite) for the centres, in
+rounding to nearest only; the statements are on its documentation page "Two-limb GEMM kernel"),
+through the package extension `ExpansionBallsExt`, so it needs `using ExpansionBalls`. `k` is
+the number of splitting points of each factor, `nothing` for the kernel's default.
 """
-function twolimb_mul(A::TwoLimbBallMatrix{T}, B::TwoLimbBallMatrix{T};
-        k::Union{Nothing, Integer} = nothing) where {T <: Union{Float32, Float64}}
-    m, n = size(A)
-    n2, p = size(B)
-    n == n2 || throw(DimensionMismatch("twolimb_mul: A is $m × $n and B is $n2 × $p"))
-    badA = falses(m)
-    badB = falses(p)
-    A1, A2, rA = (_twolimb_sanitise(M, badA, true) for M in (A.hi, A.lo, A.r))
-    B1, B2, rB = (_twolimb_sanitise(M, badB, false) for M in (B.hi, B.lo, B.r))
-    kk = k === nothing ? _twolimb_default_k(n, T, _twolimb_target(A, B)) : k
-
-    res = _lange_rump_two_limb(A1, A2, B1, B2; k = kk)
-    res === nothing &&
-        (res = _lange_rump_two_terms(((A1, B1, 1), (A1, B2, 1), (A2, B1, 1), (A2, B2, 1)); k = kk))
-    C1, C2, R = res === nothing ? (A1 * B1, zeros(T, m, p), fill(T(Inf), m, p)) : res
-
-    if any(!iszero, rA) || any(!iszero, rB)
-        Ahat = add_up.(abs.(A1), abs.(A2))
-        Bhat = add_up.(abs.(B1), abs.(B2))
-        R = add_up.(R, _product_up_nearest(hcat(rA, Ahat), vcat(add_up.(Bhat, rB), rB)))
-    end
-    R = map(x -> isnan(x) ? T(Inf) : x, R)
-    R[badA, :] .= T(Inf)
-    R[:, badB] .= T(Inf)
-    return TwoLimbBallMatrix(C1, C2, R)
-end
+twolimb_mul(A::TwoLimbBallMatrix, B::TwoLimbBallMatrix; k::Union{Nothing, Integer} = nothing) =
+    _twolimb_mul(A, B, k)
 Base.:*(A::TwoLimbBallMatrix{T}, B::TwoLimbBallMatrix{T}) where {T <: Union{Float32, Float64}} =
     twolimb_mul(A, B)
 
-# a copy of M with the non-finite entries set to zero, their rows (`byrow`) or columns marked in `bad`
-function _twolimb_sanitise(M::Matrix{T}, bad::BitVector, byrow::Bool) where {T}
-    out = copy(M)
-    @inbounds for j in axes(M, 2), i in axes(M, 1)
-        if !isfinite(M[i, j])
-            bad[byrow ? i : j] = true
-            out[i, j] = zero(T)
-        end
-    end
-    return out
-end
+# the method for TwoLimbBallMatrix{Float32 or Float64} is in ext/ExpansionBallsExt.jl
+_twolimb_mul(A, B, k) = throw(ArgumentError(
+    "the product of TwoLimbBallMatrix needs the GEMM kernel of ExpansionBalls.jl: `using ExpansionBalls`"))

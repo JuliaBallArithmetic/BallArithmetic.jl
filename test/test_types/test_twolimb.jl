@@ -1,8 +1,16 @@
-# Two-limb ball matrices (src/types/twolimb.jl) and Algorithm 7 of Lange and Rump
-# (`_lr_split_k_sum`, `_lange_rump_two_limb` in src/types/MMul/lange_rump.jl), see
-# docs/src/twolimb.md. Every enclosure is checked against the exact value in Rational{BigInt}.
+# Two-limb ball matrices (src/types/twolimb.jl). The entrywise operations are tested here; the
+# product calls the GEMM kernel of ExpansionBalls.jl through ext/ExpansionBallsExt.jl, and its
+# enclosure tests are in ExpansionBalls (test/test_twolimb_gemm.jl). Here the product is tested
+# through the extension where ExpansionBalls can be loaded, against the kernel called directly and
+# against the exact value. Every enclosure is checked in Rational{BigInt}.
 using Test, LinearAlgebra, Random
 using BallArithmetic
+const _HAVE_EB = try
+    @eval using ExpansionBalls
+    true
+catch
+    false
+end
 const _BA = BallArithmetic
 const _Q = Rational{BigInt}
 
@@ -33,98 +41,23 @@ _samples(rng, m, p, s) = [(rand(rng, 1:m), rand(rng, 1:p)) for _ in 1:s]
 @testset "two-limb ball matrices" begin
     rng = MersenneTwister(20261214)
 
-    @testset "Algorithm 7: the splitting of a sum is exact" begin
-        for φ in (0.5, 2.0), byrow in (true, false)
-            A1, A2 = _twolimb_rand(rng, φ, 9, 11)
-            Ahat = _BA.add_up.(abs.(A1), abs.(A2))
-            μ, τ = _BA._lr_points(Ahat, byrow, sqrt(2.0^53), 11)
-            parts, R1, R2, pts = _BA._lr_split_k_sum(A1, A2, byrow, 4, μ, τ)
-            @test sum(_q.(P) for P in parts) + _q.(R1) + _q.(R2) == _q.(A1) + _q.(A2)
-            for (P, pt) in zip(parts, pts)          # each part a multiple of its point
-                for I in CartesianIndices(P)
-                    w = byrow ? pt[I[1]] : pt[I[2]]
-                    @test isinteger(_q(P[I]) / _q(w))
-                end
+    @testset "the product through ExpansionBalls" begin
+        if !_HAVE_EB
+            @info "ExpansionBalls not available: the product of TwoLimbBallMatrix is not tested here"
+            @test_throws ArgumentError TwoLimbBallMatrix(ones(2, 2), zeros(2, 2)) * TwoLimbBallMatrix(ones(2, 2), zeros(2, 2))
+        else
+            for φ in (0.5, 2.0), rel in (0.0, 2.0^-80), n in (16, 200)
+                A1, A2 = _twolimb_rand(rng, φ, n, n)
+                B1, B2 = _twolimb_rand(rng, φ, n, n)
+                rA = rel .* abs.(A1); rB = rel .* abs.(B1)
+                A = TwoLimbBallMatrix(A1, A2, rA); B = TwoLimbBallMatrix(B1, B2, rB)
+                C = A * B
+                K = ExpansionBalls.twolimb_gemm(A1, A2, rA, B1, B2, rB)
+                @test isequal(C.hi, K[1]) && isequal(C.lo, K[2]) && isequal(C.r, K[3])
+                idx = n <= 16 ? [(i, j) for i in 1:n for j in 1:n] : _samples(rng, n, n, 10)
+                _enclosure_ratio(C, (i, j) -> _exact_entry(A1, A2, B1, B2, i, j), idx)
             end
         end
-    end
-
-    @testset "the point product (A1 + A2)(B1 + B2)" begin
-        for φ in (0.5, 2.0), (m, n, p) in ((7, 13, 5), (40, 64, 33)), k in (2, 3, 4)
-            A1, A2 = _twolimb_rand(rng, φ, m, n)
-            B1, B2 = _twolimb_rand(rng, φ, n, p)
-            res = _BA._lange_rump_two_limb(A1, A2, B1, B2; k)
-            @test res !== nothing
-            P1, P2, R = res
-            ex = (i, j) -> _exact_entry(A1, A2, B1, B2, i, j)
-            C = TwoLimbBallMatrix(P1, P2, R)
-            _enclosure_ratio(C, ex, [(i, j) for i in 1:m for j in 1:p])
-        end
-    end
-
-    @testset "product of balls, n = $n" for n in (16, 1024)
-        for φ in (0.5, 2.0), rel in (0.0, 2.0^-100, 2.0^-80)
-            A1, A2 = _twolimb_rand(rng, φ, n, n)
-            B1, B2 = _twolimb_rand(rng, φ, n, n)
-            rA = rel .* abs.(A1); rB = rel .* abs.(B1)
-            A = TwoLimbBallMatrix(A1, A2, rA); B = TwoLimbBallMatrix(B1, B2, rB)
-            C = A * B
-            @test all(isfinite, C.r)
-            idx = n <= 16 ? [(i, j) for i in 1:n for j in 1:n] : _samples(rng, n, n, 12)
-            # the centre product, and products of points of the balls (vertices)
-            _enclosure_ratio(C, (i, j) -> _exact_entry(A1, A2, B1, B2, i, j), idx)
-            if rel > 0
-                SA = rand(rng, (-1.0, 1.0), n, n); SB = rand(rng, (-1.0, 1.0), n, n)
-                X(i, l) = _q(A1[i, l]) + _q(A2[i, l]) + _q(SA[i, l]) * _q(rA[i, l])
-                Y(l, j) = _q(B1[l, j]) + _q(B2[l, j]) + _q(SB[l, j]) * _q(rB[l, j])
-                _enclosure_ratio(C, (i, j) -> sum(X(i, l) * Y(l, j) for l in 1:n), idx)
-            end
-        end
-    end
-
-    @testset "ill-conditioned: the Hilbert matrix times a two-limb inverse" begin
-        n = 10
-        H = setprecision(BigFloat, 512) do
-            [BigFloat(1) / (i + j - 1) for i in 1:n, j in 1:n]
-        end
-        Hi = setprecision(BigFloat, 512) do
-            inv(H)
-        end
-        A = TwoLimbBallMatrix(H); B = TwoLimbBallMatrix(Hi)
-        C = A * B
-        # the product of the centres
-        _enclosure_ratio(C, (i, j) -> _exact_entry(A.hi, A.lo, B.hi, B.lo, i, j),
-            [(i, j) for i in 1:n for j in 1:n])
-        # the exact H * inv(H) = I lies in the ball too, since H and inv(H) are in A and B
-        for i in 1:n, j in 1:n
-            @test abs(_q(i == j) - _q(C.hi[i, j]) - _q(C.lo[i, j])) <= _q(C.r[i, j])
-        end
-    end
-
-    @testset "underflow range" begin
-        n = 20
-        A1, A2 = _twolimb_rand(rng, 0.5, n, n)
-        B1, B2 = _twolimb_rand(rng, 0.5, n, n)
-        A1 .*= 2.0^-530; A2 .*= 2.0^-530; B1 .*= 2.0^-530; B2 .*= 2.0^-530
-        C = TwoLimbBallMatrix(A1, A2) * TwoLimbBallMatrix(B1, B2)
-        @test !any(isnan, C.r)
-        _enclosure_ratio(C, (i, j) -> _exact_entry(A1, A2, B1, B2, i, j),
-            [(i, j) for i in 1:n for j in 1:n])
-    end
-
-    @testset "non-finite inputs give radius Inf where they reach" begin
-        n = 8
-        A1, A2 = _twolimb_rand(rng, 0.5, n, n)
-        B1, B2 = _twolimb_rand(rng, 0.5, n, n)
-        A1[2, 3] = Inf
-        B2[4, 5] = NaN
-        C = TwoLimbBallMatrix(A1, A2) * TwoLimbBallMatrix(B1, B2)
-        @test all(isinf, C.r[2, :])
-        @test all(isinf, C.r[:, 5])
-        @test all(isfinite, C.r[[1; 3:n], [1:4; 6:n]])
-        A1[2, 3] = 1.0
-        _enclosure_ratio(C, (i, j) -> _exact_entry(A1, A2, B1, B2, i, j),
-            [(i, j) for i in [1; 3:n] for j in [1:4; 6:n]])
     end
 
     @testset "+, -, scalar *, conversion" begin
