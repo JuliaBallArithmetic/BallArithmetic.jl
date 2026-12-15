@@ -1,5 +1,6 @@
 [deps]
 ArbNumerics = "7e558dbc-694d-5a72-987c-6f4ebed21442"
+BallKernels = "f7e0b592-ea9f-48b2-9b48-74327f01d635"
 DoubleFloats = "497a8b3b-efae-58df-a0af-a86822472b78"
 FFTW = "7a1cc6ca-52ef-59f5-83cd-3a7055c09341"
 GenericLinearAlgebra = "14197337-ba66-59df-a3e3-ca00e7dcff7a"
@@ -12,6 +13,9 @@ MultiFloats = "bdf0d083-296b-4888-a5b6-7498122e68a5"
 Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 SparseArrays = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[sources]
+BallKernels = {rev = "7e3212debae466a4ff43839d29a0bd719350b284", url = "git@github.com:JuliaBallArithmetic/ExpansionBalls.jl.git"}
 
 [compat]
 ArbNumerics = "1"

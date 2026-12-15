@@ -14,8 +14,9 @@
 # median and of the largest radius divided by fl(|A1||B1|).
 #
 # Run from the package root with BallArithmetic's test environment (it holds MultiFloats and
-# DoubleFloats) and the BallKernels.jl checkout stacked on the load path:
-#     JULIA_LOAD_PATH="@:test:<BallKernels.jl>:@stdlib" julia --project=. -t <threads> benchmarks/twolimb_product.jl
+# DoubleFloats, and pins BallKernels) stacked on the load path:
+#     JULIA_LOAD_PATH="@:test:@stdlib" julia --project=. -t <threads> benchmarks/twolimb_product.jl
+# (the test environment pins BallKernels by URL and commit).
 # Writes ~/ResearchData/BallArithmetic_Data/twolimb_product/data/twolimb_product.<host>.tsv and
 # logs/twolimb_product.<host>.log, the first lines carrying host, threads, BLAS threads and commit.
 
