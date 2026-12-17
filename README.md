@@ -236,7 +236,7 @@ This package is licensed under the MIT License.
 
 ## How to cite
 
-If you use BallArithmetic.jl, please cite it (`CITATION.cff` has the same information). The DOI 10.5281/zenodo.19748846 is the Zenodo concept DOI, which resolves to the latest archived version. The routines that implement a published algorithm name it in their docstrings; please cite that paper too.
+If you use BallArithmetic.jl, please cite it (`CITATION.cff` has the same information). The DOI 10.5281/zenodo.19748846 is the Zenodo concept DOI, which resolves to the latest archived version; version 0.4.2 is archived as 10.5281/zenodo.25332503. The routines that implement a published algorithm name it in their docstrings; please cite that paper too.
 
 ```bibtex
 @software{BallArithmetic.jl,

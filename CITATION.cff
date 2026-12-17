@@ -5,6 +5,10 @@ abstract: "Certified numerical linear algebra in midpoint-radius (ball) arithmet
 type: software
 version: "0.4.2"
 doi: 10.5281/zenodo.19748846
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25332503
+    description: "The archive of version 0.4.2"
 license: MIT
 repository-code: "https://github.com/JuliaBallArithmetic/BallArithmetic.jl"
 authors:
