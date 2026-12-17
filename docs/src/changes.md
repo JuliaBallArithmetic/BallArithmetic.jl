@@ -1,3 +1,23 @@
+# Changes in 0.4.2
+
+No dependency changes; no breaking changes.
+
+## New
+- `verifylss(A, b; method = :rump2013b)`: Algorithm 4.2 (LssErrBnd) of Rump (2013b), with the residual iteration of Algorithm 4.13 of Rump (2013, Part I), and the second phase on (RA)x = Rb for ill-conditioned systems (`illco = true`).
+- `is_positive_definite(A)`: Algorithm 1 (isspd) of Rump (2006).
+- `definiteness_bound_L2_opnorm(A)`: the fourth method of Section 3 of Rump (2011), (3.18) and (3.19); also reached through `upper_bound_L2_opnorm(A; definite = true)`.
+- `henrici_inverse_two_norm_bound(U)`: Theorem 3 of Henrici (1962), a bound on the 2-norm of the inverse of an upper triangular matrix, for exact matrices and upper triangular ball matrices; `Inf` where a diagonal entry may vanish.
+- `upper_bound_L2_opnorm` on a BigFloat ball computes Rump's (2011) bound in Float64 on an enclosing Float64 ball, and accepts it when the conversion adds at most `float64_rtol` (1e-10) of the bound; `float64 = false` forces the BigFloat bounds.
+
+## verifyeigall (Rump 2022a)
+- The invariant subspaces are formed as `S[:, mu] + S (Yhat - V)`, as INTLAB's verifyeig does, instead of `S * Yhat` in ball arithmetic; on 100 x 100 randn matrices the relative radius goes from 1.2e-14 to 4.4e-16.
+- The epsilon-inflation is that of Algorithm 2 of Rump (2001).
+- The clustering threshold of step 2 is `1e-14 (eps(T)/eps(Float64)) ||A||`. It is unchanged for Float64; in BigFloat, eigenvalues that the working precision separates are no longer joined into one cluster.
+
+## Other
+- `benchmarks/rump2022a_tables.jl` regenerates Tables 2, 3 and 9 of Rump (2022a).
+- CITATION.cff and a How to cite section in the README.
+
 # Changes in 0.4.1
 
 Documentation only; no code changes.
