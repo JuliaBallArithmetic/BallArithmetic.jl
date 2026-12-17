@@ -4,6 +4,7 @@ title: "BallArithmetic.jl"
 abstract: "Certified numerical linear algebra in midpoint-radius (ball) arithmetic for Julia."
 type: software
 version: "0.4.2"
+doi: 10.5281/zenodo.19748846
 license: MIT
 repository-code: "https://github.com/JuliaBallArithmetic/BallArithmetic.jl"
 authors:
